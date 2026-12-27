@@ -61,6 +61,7 @@ fun RestaurantCard(
     isFavorite: Boolean,
     isNew: Boolean,
     isPrecisionExact: Boolean,
+    maxDistanceSettingKey: String,
     onClick: (Restaurant) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -68,12 +69,13 @@ fun RestaurantCard(
 
     val context = LocalContext.current
 
-    val subtitleText = remember(context, restaurant.distance, restaurant.zone, isPrecisionExact) {
+    val subtitleText = remember(context, restaurant.distance, restaurant.zone, isPrecisionExact, maxDistanceSettingKey) {
         formatDistance(
             context = context,
             distanceInMeters = restaurant.distance,
             defaultZone = restaurant.zone,
-            isPrecisionExact = isPrecisionExact
+            isPrecisionExact = isPrecisionExact,
+            maxDistanceSettingKey = maxDistanceSettingKey
         )
     }
 
@@ -98,7 +100,7 @@ fun RestaurantCard(
 
                 if (isNew) {
                     Surface(
-                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        color = MaterialTheme.colorScheme.inverseSurface,
                         contentColor = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
                             .padding(0.dp)
@@ -107,7 +109,7 @@ fun RestaurantCard(
                     ) {
                         Text(
                             text = stringResource(R.string.card_statut_new),
-                            color = MaterialTheme.colorScheme.primary,
+                            color = MaterialTheme.colorScheme.inverseOnSurface,
                             style = MaterialTheme.typography.labelSmall,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                         )
@@ -171,17 +173,33 @@ fun RestaurantCard(
  * FR: Formate intelligemment la distance metrique en paliers ou bascule sur la zone globale de l'API.
  * EN: Intelligently formats metric distances into increments or falls back to generic API zone values.
  */
-private fun formatDistance(context: Context, distanceInMeters: Float?, defaultZone: String, isPrecisionExact: Boolean): String {
+private fun formatDistance(
+    context: Context,
+    distanceInMeters: Float?,
+    defaultZone: String,
+    isPrecisionExact: Boolean,
+    maxDistanceSettingKey: String
+): String {
     if (distanceInMeters == null) return defaultZone
 
-    if (distanceInMeters >= AppDimens.DISTANCE_MAX) {
+    if (maxDistanceSettingKey == "never") {
+        return defaultZone
+    }
+
+    val maxLimitMeters = when (maxDistanceSettingKey) {
+        "5km" -> 5000f
+        "10km" -> 10000f
+        "25km" -> 25000f
+        "50km" -> 50000f
+        else -> null
+    }
+
+    if (maxLimitMeters != null && distanceInMeters >= maxLimitMeters) {
         return defaultZone
     }
 
     return if (isPrecisionExact) {
         if (distanceInMeters < 1000f) {
-            // FR: Arrondi propre par tranche de 10 metres pour l'affichage de proximite immediate.
-            // EN: Clean grouping rounded down to 10-meter boundaries for immediate proximity displays.
             val roundedMeters = (distanceInMeters / 10f).roundToInt() * 10
             "$roundedMeters m"
         } else {
@@ -189,7 +207,11 @@ private fun formatDistance(context: Context, distanceInMeters: Float?, defaultZo
             String.format(Locale.US, "%.1f km", kilometers)
         }
     } else {
-        context.getString(R.string.restaurant_statut_proche)
+        if (distanceInMeters < AppDimens.DISTANCE_MAX) {
+            context.getString(R.string.restaurant_statut_proche)
+        } else {
+            defaultZone
+        }
     }
 }
 
@@ -199,7 +221,7 @@ private fun formatDistance(context: Context, distanceInMeters: Float?, defaultZo
  */
 @Composable
 fun StatusChip(isOpen: Boolean) {
-    val statusText = if (isOpen) stringResource(id = R.string.bs_statut_on) else stringResource(id = R.string.bs_statut_off)
+    val statusText = if (isOpen) stringResource(R.string.bs_statut_on) else stringResource(R.string.bs_statut_off)
 
     val backgroundColor = if (isOpen) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
     val contentColor = if (isOpen) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
@@ -255,7 +277,7 @@ fun RestaurantCardSkeleton(brush: Brush) {
                         .shimmer(brush)
                 )
 
-                Spacer(modifier = Modifier.height(AppDimens.spacerMedium))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -263,21 +285,23 @@ fun RestaurantCardSkeleton(brush: Brush) {
                 ) {
                     Box(
                         modifier = Modifier
-                            .weight(1f)
+                            .size(width = 45.dp, height = 14.dp)
                             .height(14.dp)
                             .clip(RoundedCornerShape(4.dp))
                             .shimmer(brush)
                     )
 
-                    Spacer(modifier = Modifier.width(AppDimens.spacerBig))
+                    Spacer(modifier = Modifier.weight(1f))
 
                     Box(
                         modifier = Modifier
-                            .size(width = 60.dp, height = 20.dp)
+                            .size(width = 55.dp, height = 20.dp)
                             .clip(RoundedCornerShape(AppDimens.cornerSmall))
                             .shimmer(brush)
                     )
                 }
+
+                Spacer(modifier = Modifier.height(2.dp))
             }
         }
     }

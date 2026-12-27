@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -24,7 +23,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -37,6 +35,7 @@ import fr.croustillapp.ui.theme.AppDimens
 import fr.croustillapp.visual.components.EmptyState
 import fr.croustillapp.visual.components.HomeFilterRow
 import fr.croustillapp.visual.components.HomeSearchBar
+import fr.croustillapp.visual.components.IdNotFoundEmptyState
 import fr.croustillapp.visual.components.MainContainer
 import fr.croustillapp.visual.components.RestaurantList
 import fr.croustillapp.visual.restaurant.RestaurantViewModel
@@ -47,7 +46,8 @@ fun ScreenHome(
     selectedRestaurantState: MutableState<Restaurant?>,
     isBottomBarVisible: Boolean,
     onBottomBarVisibilityChanged: (Boolean) -> Unit = {},
-    onNavigateToSettings: () -> Unit = {}
+    onNavigateToSettings: () -> Unit = {},
+    homeReselectTrigger: Int = 0
 ) {
     val isMinimalModeEnabled by viewModel.isMinimalModeEnabled.collectAsStateWithLifecycle()
 
@@ -56,6 +56,7 @@ fun ScreenHome(
     val restaurants by viewModel.filteredRestaurants.collectAsStateWithLifecycle()
     val isInitialLoading by viewModel.isInitialLoading.collectAsStateWithLifecycle()
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
+    val isDeepLinkPending by viewModel.isDeepLinkPending.collectAsStateWithLifecycle()
     val favoriteIds by viewModel.favoriteIds.collectAsStateWithLifecycle()
     val newRestaurantIds by viewModel.newRestaurantIds.collectAsStateWithLifecycle()
 
@@ -107,6 +108,12 @@ fun ScreenHome(
 
     val listState = rememberLazyGridState()
 
+    LaunchedEffect(homeReselectTrigger) {
+        if (homeReselectTrigger > 0) {
+            listState.animateScrollToItem(0)
+        }
+    }
+
     val isFiltered = remember(searchText, showOnlyOpen, showOnlyPmr, showOnlyIzly, selectedRegion, selectedType) {
         searchText.isNotEmpty() ||
                 showOnlyOpen ||
@@ -117,6 +124,8 @@ fun ScreenHome(
     }
 
     val isPrecisionExact by viewModel.isPrecisionExact.collectAsStateWithLifecycle()
+    val maxDistanceSetting by viewModel.maxDistanceFilter.collectAsStateWithLifecycle()
+    val isInitError by viewModel.hasInitError.collectAsStateWithLifecycle()
 
     MainContainer(
         isBottomBarVisible = isBottomBarVisible,
@@ -159,28 +168,29 @@ fun ScreenHome(
                     .background(MaterialTheme.colorScheme.background)
             ) {
                 when {
-                    isInitialLoading -> {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            CircularProgressIndicator(
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
-
                     isFiltered && restaurants.isEmpty() -> {
-                        EmptyState(modifier = Modifier.fillMaxSize())
+                        val isStrictIdSearch = searchText.trim().startsWith("#") &&
+                                searchText.trim().drop(1).all { it.isDigit() }
+
+                        if (isStrictIdSearch) {
+                            IdNotFoundEmptyState(modifier = Modifier.fillMaxSize())
+                        } else {
+                            EmptyState(modifier = Modifier.fillMaxSize())
+                        }
                     }
 
                     else -> {
                         RestaurantList(
                             restaurants = restaurants,
                             isLoading = isLoading,
+                            isInitialLoading = isInitialLoading,
+                            isInitError = isInitError,
+                            onRetry = { viewModel.retryInitialization() },
+                            isDeepLinkPending = isDeepLinkPending,
                             favoriteIds = favoriteIds,
                             newRestaurantIds = newRestaurantIds,
                             isPrecisionExact = isPrecisionExact,
+                            maxDistanceSetting = maxDistanceSetting,
                             onRestaurantClick = { selectedRestaurantState.value = it },
                             modifier = Modifier.fillMaxSize(),
                             listState = listState

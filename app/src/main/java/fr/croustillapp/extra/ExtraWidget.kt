@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.createBitmap
 import androidx.core.net.toUri
@@ -160,7 +161,7 @@ fun RestaurantWidgetContent(imageUrl: String, restaurantCode: String) {
             bitmap != null -> {
                 Image(
                     provider = ImageProvider(bitmap!!),
-                    contentDescription = "Widget",
+                    contentDescription = stringResource(R.string.dialog_btn_widget),
                     modifier = GlanceModifier.fillMaxSize()
                 )
             }

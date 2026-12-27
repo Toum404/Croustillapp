@@ -31,7 +31,6 @@ data class RestaurantEntity(
     val email: String?,
     val telephone: String?,
     val horaires: List<String>?,
-    val acces: List<String>?,
     val joursOuvert: List<JourOuvertDto>?
 )
 
@@ -58,7 +57,6 @@ data class Restaurant(
     val email: String?,
     val telephone: String?,
     val horaires: List<String>? = null,
-    val acces: List<String>? = null,
     val joursOuvert: List<JourOuvert>? = null,
     val distance: Float? = null
 ) : Parcelable
@@ -95,7 +93,6 @@ data class RestaurantDto(
     val isPmr: Boolean? = null,
     val zone: String,
     val paiement: Set<String>? = null,
-    val acces: List<String>? = null,
     val ouvert: Boolean,
     val actif: Boolean? = null
 )
@@ -143,7 +140,6 @@ fun RestaurantDto.toEntity(): RestaurantEntity {
         email = email,
         telephone = telephone,
         horaires = horaires,
-        acces = acces,
         joursOuvert = joursOuvert
     )
 }
@@ -170,7 +166,6 @@ fun RestaurantEntity.toDomain(): Restaurant {
         email = email,
         telephone = telephone,
         horaires = horaires,
-        acces = acces,
         joursOuvert = joursOuvert?.map { dto ->
             JourOuvert(
                 jour = dto.jour,
@@ -185,35 +180,6 @@ fun RestaurantEntity.toDomain(): Restaurant {
 }
 
 @Serializable
-data class MenuResponse(
-    val success: Boolean,
-    val data: List<DailyMenuDto>
-)
-
-@Serializable
-data class DailyMenuDto(
-    val date: String,
-    val repas: List<RepasDto>
-)
-
-@Serializable
-data class RepasDto(
-    val type: String,
-    val categories: List<CategoryDto>
-)
-
-@Serializable
-data class CategoryDto(
-    val libelle: String,
-    val plats: List<PlatDto>
-)
-
-@Serializable
-data class PlatDto(
-    val libelle: String
-)
-
-@Serializable
 data class RestaurantStatusMinimalResponse(
     val success: Boolean,
     val data: List<RestaurantStatusMinimalDto>
@@ -224,4 +190,52 @@ data class RestaurantStatusMinimalDto(
     val code: Int,
     val ouvert: Boolean,
     val actif: Boolean
+)
+
+@Serializable
+data class MenuResponse(
+    val success: Boolean,
+    val data: List<DailyMenuDto>
+)
+
+@Serializable
+data class DailyMenuDto(
+    val code: Int? = null,
+    val date: String,
+    val repas: List<RepasDto>
+)
+
+@Serializable
+data class RepasDto(
+    val code: Int? = null,
+    val type: String,
+    val categories: List<CategoryDto>
+)
+
+@Serializable
+data class CategoryDto(
+    val code: Int? = null,
+    val libelle: String,
+    val plats: List<PlatDto>
+)
+
+@Serializable
+data class PlatDto(
+    val code: Int? = null,
+    val libelle: String,
+    val analyse: PlatAnalyseDto? = null
+)
+
+@Serializable
+data class PlatAnalyseDto(
+    val libelle: String? = null,
+    val nature: String? = null,
+    val points: Double? = null,
+    val vegetarien: Boolean? = null,
+    val labels: List<String>? = null,
+    val origines: List<String>? = null,
+    val prix: List<Double>? = null,
+    val type: String? = null,
+    @SerialName("allergenes_declares")
+    val allergenesDeclares: List<String>? = null
 )

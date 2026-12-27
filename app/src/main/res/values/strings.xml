@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name" translatable="false">Croustillapp</string>
-    <string name="app_version" translatable="false">3.0.0</string>
+    <string name="app_version" translatable="false">3.1.0</string>
     <string name="auteur" translatable="false">toum404</string>
     <string name="api_nom" translatable="false">CROUStillant.menu</string>
 
@@ -8,21 +8,15 @@
     <string name="statut_pmr" translatable="false">PMR</string>
 
     <string name="api_exclu">Par %1$s</string>
-    <string name="url_api">https://croustillant.menu/fr</string>
     <string name="url_action_erreur">Impossible d’ouvrir le lien</string>
 
     <string name="url_github" translatable="false">https://github.com/Toum404/Croustillapp</string>
     <string name="url_discord" translatable="false">https://discord.com/invite/yG6FjqbWtk</string>
 
-    <string name="action_effacer">Effacer</string>
+    <string name="url_fdroid" translatable="false">https://f-droid.org/fr/packages/fr.croustillapp/</string>
 
     <string name="copie_toast">Copié dans le presse-papiers !</string>
     <string name="copie_action">Copier</string>
 
-    <string name="menu_act_export">Exporter</string>
-    <string name="menu_act_event">Événement</string>
-    <string name="menu_act_copy">Copier</string>
-    <string name="menu_act_error">Une erreur est survenue</string>
-    <string name="menu_title_share">Partager le menu</string>
-
+    <string name="github" translatable="false">GitHub</string>
 </resources>

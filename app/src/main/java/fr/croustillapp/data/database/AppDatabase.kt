@@ -8,7 +8,7 @@ import androidx.room.TypeConverters
 import fr.croustillapp.data.model.DataConverters
 import fr.croustillapp.data.model.RestaurantEntity
 
-@Database(entities = [RestaurantEntity::class], version = 4, exportSchema = false)
+@Database(entities = [RestaurantEntity::class], version = 5, exportSchema = false)
 @TypeConverters(DataConverters::class)
 abstract class AppDatabase : RoomDatabase() {
 

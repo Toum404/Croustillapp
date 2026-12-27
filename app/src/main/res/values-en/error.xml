@@ -5,13 +5,27 @@
     <string name="error_favoris_max">Limited to %d favorites</string>
 
     <string name="error_empty_tit">No restaurants found</string>
-    <string name="error_empty_txt">Try removing filters or changing your search.</string>
+    <string name="error_empty_txt">Try removing filters or changing your search</string>
+
+    <string name="error_id_tit">Unknown ID</string>
+    <string name="error_id_txt">No restaurant matches this ID. Check the entered number</string>
 
     <string name="error_parametres">Unable to open settings</string>
 
     <string name="error_calendrier">No compatible application found</string>
 
     <string name="error_restaurant_tit">Oops !</string>
-    <string name="error_restaurant_txt">This restaurant doesn\'t exist or is not yet available in the app.</string>
+    <string name="error_restaurant_txt">This restaurant doesn’t exist or is not yet available in the app</string>
     <string name="error_solution">Similar results</string>
+
+    <string name="error_menu_null">This place does not publish its menus</string>
+    <string name="error_menu_rare">This place rarely publishes its menus</string>
+    <string name="error_menu_tard">This place publishes its menus late</string>
+
+    <string name="error_location_toast">Unable to access location</string>
+
+    <string name="error_server_down">The server is not responding. Try again later or visit the %1$s website directly.</string>
+    <string name="error_server_retry">Retry</string>
+
+    <string name="error_deeplink_waiting">Loading restaurant…</string>
 </resources>

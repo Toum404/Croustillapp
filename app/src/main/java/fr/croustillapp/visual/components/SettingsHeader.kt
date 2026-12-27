@@ -41,9 +41,11 @@ fun SettingsHeader(
     maxCollapsePx: Float,
     onCloseToHomeClick: () -> Unit,
     urlGitHub: String,
+    urlFdroid: String,
     urlDiscord: String,
     urlApp: String,
     urlSite: String,
+    onShowQrCodeClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -116,7 +118,7 @@ fun SettingsHeader(
                         onClick = onCloseToHomeClick
                     )
 
-                    GitHubButton(urlGitHub = urlGitHub)
+                    SpecialButton(urlGitHub = urlGitHub, urlFdroid = urlFdroid, onShowQrCodeClick = onShowQrCodeClick)
                 }
 
                 HeaderAppTitle(isLandscape = isLandscape, progress = progress)
@@ -176,41 +178,111 @@ private fun MinimalModeButton(
 }
 
 @Composable
-private fun GitHubButton(urlGitHub: String) {
+private fun SpecialButton(
+    urlGitHub: String,
+    urlFdroid: String,
+    onShowQrCodeClick: () -> Unit
+) {
     val context = LocalContext.current
+    var showMenu by remember { mutableStateOf(false) }
+
     val gitInteractionSource = remember { MutableInteractionSource() }
     val isGitPressed by gitInteractionSource.collectIsPressedAsState()
 
-    Icon(
-        painter = painterResource(
-            id = if (isGitPressed) R.drawable.ic_bs_git_on else R.drawable.ic_bs_git_off
-        ),
-        contentDescription = urlGitHub,
-        tint = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier
-            .shadow(elevation = 2.dp, shape = CircleShape)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.background)
-            .clickable(
-                interactionSource = gitInteractionSource,
-                indication = LocalIndication.current
-            ) {
-                try {
-                    val webIntent = Intent.makeMainSelectorActivity(
-                        Intent.ACTION_MAIN,
-                        Intent.CATEGORY_APP_BROWSER
-                    ).apply {
-                        data = urlGitHub.toUri()
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                    }
-                    context.startActivity(webIntent)
-                } catch (_: Exception) {
-                    Toast.makeText(context, R.string.dialog_non_web, Toast.LENGTH_SHORT).show()
+    Box {
+        Icon(
+            painter = painterResource(R.drawable.ic_app_c),
+            contentDescription = null,
+            tint = if (isGitPressed || showMenu) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier
+                .shadow(elevation = 2.dp, shape = CircleShape)
+                .clip(CircleShape)
+                .background(if (isGitPressed || showMenu) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.background)
+                .clickable(
+                    interactionSource = gitInteractionSource,
+                    indication = LocalIndication.current
+                ) {
+                    showMenu = true
                 }
-            }
-            .padding(8.dp)
-            .size(20.dp)
-    )
+                .padding(8.dp)
+                .size(20.dp)
+        )
+
+        DropdownMenu(
+            expanded = showMenu,
+            onDismissRequest = { showMenu = false },
+            modifier = Modifier.background(MaterialTheme.colorScheme.background)
+        ) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.github)) },
+                onClick = {
+                    showMenu = false
+                    try {
+                        val webIntent = Intent.makeMainSelectorActivity(
+                            Intent.ACTION_MAIN,
+                            Intent.CATEGORY_APP_BROWSER
+                        ).apply {
+                            data = urlGitHub.toUri()
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                        }
+                        context.startActivity(webIntent)
+                    } catch (_: Exception) {
+                        Toast.makeText(context, R.string.dialog_non_web, Toast.LENGTH_SHORT).show()
+                    }
+                },
+                leadingIcon = {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_sets_git),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            )
+
+            DropdownMenuItem(
+                text = { Text("F-Droid") },
+                onClick = {
+                    showMenu = false
+                    try {
+                        val webIntent = Intent.makeMainSelectorActivity(
+                            Intent.ACTION_MAIN,
+                            Intent.CATEGORY_APP_BROWSER
+                        ).apply {
+                            data = urlFdroid.toUri()
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                        }
+                        context.startActivity(webIntent)
+                    } catch (_: Exception) {
+                        Toast.makeText(context, R.string.dialog_non_web, Toast.LENGTH_SHORT).show()
+                    }
+                },
+                leadingIcon = {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_sets_fdroid),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            )
+
+            HorizontalDivider()
+
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.dialog_btn_partager)) },
+                onClick = {
+                    showMenu = false
+                    onShowQrCodeClick()
+                },
+                leadingIcon = {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_sets_qr),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            )
+        }
+    }
 }
 
 @Composable

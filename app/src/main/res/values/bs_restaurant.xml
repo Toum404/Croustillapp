@@ -18,6 +18,7 @@
 
     <string name="bs_alert_ajd">Aujourd’hui : %1$s</string>
     <string name="bs_alert_dem">Demain : %1$s</string>
+    <string name="bs_alert_both">Aujourd’hui : %1$s | Demain : %2$s</string>
 
     <string name="bs_colonne_matin">Matin</string>
     <string name="bs_colonne_midi">Midi</string>
@@ -30,8 +31,6 @@
     <string name="bs_aucun_menu">Aucun menu communiqué</string>
     <string name="bs_erreur_menu">En attente de connexion</string>
 
-    <string name="bs_menu_pts">pts</string>
-
     <string name="bs_chp_ajd">Auj.</string>
     <string name="bs_chip_dem">Dem.</string>
 
@@ -40,4 +39,10 @@
     <string name="bs_btn_3">Sélectionner</string>
 
     <string name="bas_info_code">Code</string>
+
+    <string name="menu_act_export">Exporter</string>
+    <string name="menu_act_event">Événement</string>
+    <string name="menu_act_copy">Copier</string>
+    <string name="menu_act_error">Une erreur est survenue</string>
+    <string name="menu_title_share">Partager le menu</string>
 </resources>

@@ -29,8 +29,8 @@ android {
         applicationId = "fr.croustillapp"
         minSdk = 33
         targetSdk = 36
-        versionCode = 8
-        versionName = "3.0.0"
+        versionCode = 9
+        versionName = "3.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

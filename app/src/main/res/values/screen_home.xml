@@ -4,4 +4,6 @@
 
     <string name="filtre_region">Région</string>
     <string name="filtre_type">Catégorie</string>
+
+    <string name="region">Toutes</string>
 </resources>

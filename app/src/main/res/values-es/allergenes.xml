@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_additional_info">Sin detalles</string>
+
+    <string name="vegetarien">Vegetariano</string>
+
+    <plurals name="allergene_label">
+        <item quantity="one">Alérgeno: %1$s</item>
+        <item quantity="other">Alérgenos: %1$s</item>
+    </plurals>
+
+    <string name="allergene_gluten">Cereales que contienen gluten</string>
+    <string name="allergene_crustaces">Crustáceos</string>
+    <string name="allergene_oeufs">Huevos</string>
+    <string name="allergene_poissons">Pescado</string>
+    <string name="allergene_arachides">Cacahuetes</string>
+    <string name="allergene_soja">Soja</string>
+    <string name="allergene_lait">Leche</string>
+    <string name="allergene_fruits_a_coque">Frutos de cáscara</string>
+    <string name="allergene_celeri">Apio</string>
+    <string name="allergene_moutarde">Mostaza</string>
+    <string name="allergene_sesame">Granos de sésamo</string>
+    <string name="allergene_sulfites">Dióxido de azufre y sulfitos</string>
+    <string name="allergene_lupin">Altramuces</string>
+    <string name="allergene_mollusques">Moluscos</string>
+</resources>

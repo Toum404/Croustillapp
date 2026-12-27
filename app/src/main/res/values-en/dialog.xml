@@ -32,13 +32,20 @@
     <string name="dialog_txt_lon">Longitude (-180 to 180)</string>
     <string name="dialog_btn_appliquer">Apply</string>
     <string name="dialog_btn_effacer">Clear</string>
+    <string name="dialog_btn_position">My location</string>
 
     <string name="dialog_btn_ics">ICS</string>
     <string name="dialog_minimal_titre">Short events</string>
     <string name="dialog_minimal_description">Shows 15-minute events (8am, 12pm, 7pm) instead of the opening hours, to keep your calendar tidy.</string>
     <string name="dialog_btn_agenda">Add to Google Calendar</string>
     <string name="dialog_btn_copy">Copy link</string>
+    <string name="dialog_btn_select">Select all</string>
 
     <string name="dialog_checkbox_on">Selected</string>
     <string name="dialog_checkbox_off">Unselected</string>
+
+    <string name="dialog_debug_tit">Clear</string>
+    <string name="dialog_debug_fav">favorites</string>
+    <string name="dialog_debug_data">cache</string>
+    <string name="dialog_debug_btn">Restart</string>
 </resources>

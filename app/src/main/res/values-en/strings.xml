@@ -1,23 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-
     <string name="api_exclu">By %1$s</string>
-    <string name="url_api">https://croustillant.menu/en</string>
     <string name="url_action_erreur">Unable to open the link</string>
-
-
-
-    <string name="action_effacer">Clear</string>
-
 
     <string name="copie_toast">Copied to clipboard!</string>
     <string name="copie_action">Copy</string>
-
-    <string name="menu_act_export">Export</string>
-    <string name="menu_act_event">Event</string>
-    <string name="menu_act_copy">Copy</string>
-    <string name="menu_act_error">An error occurred</string>
-    <string name="menu_title_share">Share menu</string>
-
 </resources>

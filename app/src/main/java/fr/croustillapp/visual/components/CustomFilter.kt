@@ -28,7 +28,7 @@ fun CustomFilter(
             Icon(
                 painter = painterResource(id = R.drawable.ic_visual_check),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                tint = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.size(16.dp)
             )
         }
@@ -47,11 +47,11 @@ fun CustomFilter(
     val chipColors = FilterChipDefaults.filterChipColors(
         containerColor = MaterialTheme.colorScheme.background,
         labelColor = MaterialTheme.colorScheme.onBackground,
-        iconColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-        selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        selectedLeadingIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        selectedTrailingIconColor = MaterialTheme.colorScheme.onSecondaryContainer
+        iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        selectedContainerColor = MaterialTheme.colorScheme.primary,
+        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+        selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary,
+        selectedTrailingIconColor = MaterialTheme.colorScheme.onPrimary
     )
 
     FilterChip(

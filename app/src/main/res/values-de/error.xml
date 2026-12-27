@@ -5,13 +5,27 @@
     <string name="error_favoris_max">Auf %d Favoriten begrenzt</string>
 
     <string name="error_empty_tit">Keine Restaurant gefunden</string>
-    <string name="error_empty_txt">Versuchen Sie, Filter zu entfernen oder Ihre Suche zu ändern.</string>
+    <string name="error_empty_txt">Versuchen Sie, Filter zu entfernen oder Ihre Suche zu ändern</string>
+
+    <string name="error_id_tit">Unbekannte ID</string>
+    <string name="error_id_txt">Kein Restaurant entspricht dieser ID. Überprüfen Sie die eingegebene Nummer</string>
 
     <string name="error_parametres">Einstellungen können nicht geöffnet werden</string>
 
     <string name="error_calendrier">Keine kompatible Anwendung</string>
 
     <string name="error_restaurant_tit">Ups!</string>
-    <string name="error_restaurant_txt">Dieses Restaurant existiert nicht oder ist in der App noch nicht verfügbar.</string>
+    <string name="error_restaurant_txt">Dieses Restaurant existiert nicht oder ist in der App noch nicht verfügbar</string>
     <string name="error_solution">Ähnliche Ergebnisse</string>
+
+    <string name="error_menu_null">Keine Speisekarten verfügbar</string>
+    <string name="error_menu_rare">Speisekarten selten verfügbar</string>
+    <string name="error_menu_tard">Speisekarten erscheinen spät</string>
+
+    <string name="error_location_toast">Standort konnte nicht ermittelt werden</string>
+
+    <string name="error_server_down">Der Server antwortet nicht. Versuchen Sie es später noch einmal oder besuchen Sie direkt die %1$s-Website.</string>
+    <string name="error_server_retry">Wiederholen</string>
+
+    <string name="error_deeplink_waiting">Restaurant wird geladen…</string>
 </resources>

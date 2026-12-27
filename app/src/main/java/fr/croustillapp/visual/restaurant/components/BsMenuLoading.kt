@@ -1,6 +1,8 @@
 package fr.croustillapp.visual.restaurant.components
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -16,18 +18,22 @@ import fr.croustillapp.ui.theme.AppDimens
 
 @Composable
 fun MenuLoadingView() {
-    BsSection(title = stringResource(id = R.string.bs_label_menu)) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(AppDimens.bsSectionMenu),
-            contentAlignment = Alignment.Center
-        ) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(32.dp),
-                color = MaterialTheme.colorScheme.primary,
-                strokeWidth = 3.dp
-            )
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Spacer(modifier = Modifier.height(AppDimens.spacerBig))
+
+        BsSection(title = stringResource(R.string.bs_label_menu)) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(AppDimens.bsSectionMenu),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(32.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    strokeWidth = 3.dp
+                )
+            }
         }
     }
 }

@@ -93,9 +93,11 @@ fun ScreenMap(
     val favoriteIds by viewModel.favoriteIds.collectAsStateWithLifecycle()
     val newRestaurantIds by viewModel.newRestaurantIds.collectAsStateWithLifecycle()
     val isPrecisionExact by viewModel.isPrecisionExact.collectAsStateWithLifecycle()
+    val maxDistanceSetting by viewModel.maxDistanceFilter.collectAsStateWithLifecycle()
     val availableZones by viewModel.availableZones.collectAsStateWithLifecycle()
     val selectedZone by viewModel.selectedZone.collectAsStateWithLifecycle()
     val isMinimalModeEnabled by viewModel.isMinimalModeEnabled.collectAsStateWithLifecycle()
+    val isDeepLinkPending by viewModel.isDeepLinkPending.collectAsStateWithLifecycle()
 
     var isMapVisible by remember { mutableStateOf(true) }
     var userHasScrolledUp by remember { mutableStateOf(false) }
@@ -151,6 +153,8 @@ fun ScreenMap(
                     favoriteIds = favoriteIds,
                     newRestaurantIds = newRestaurantIds,
                     isPrecisionExact = isPrecisionExact,
+                    maxDistanceSetting = maxDistanceSetting,
+                    isDeepLinkPending = isDeepLinkPending,
                     gridState = gridState,
                     viewModel = viewModel,
                     selectedRestaurantState = selectedRestaurantState,
@@ -219,6 +223,8 @@ fun ScreenMap(
                     favoriteIds = favoriteIds,
                     newRestaurantIds = newRestaurantIds,
                     isPrecisionExact = isPrecisionExact,
+                    maxDistanceSetting = maxDistanceSetting,
+                    isDeepLinkPending = isDeepLinkPending,
                     gridState = gridState,
                     viewModel = viewModel,
                     selectedRestaurantState = selectedRestaurantState,
@@ -263,6 +269,8 @@ private fun MapDetailsSection(
     favoriteIds: Set<String>,
     newRestaurantIds: Set<String>,
     isPrecisionExact: Boolean,
+    maxDistanceSetting: String,
+    isDeepLinkPending: Boolean,
     gridState: LazyGridState,
     viewModel: RestaurantViewModel,
     selectedRestaurantState: MutableState<Restaurant?>,
@@ -271,6 +279,9 @@ private fun MapDetailsSection(
     onForceExpandChange: (Boolean) -> Unit,
     coroutineScope: CoroutineScope
 ) {
+    val isInitialLoading by viewModel.isInitialLoading.collectAsStateWithLifecycle()
+    val isInitError by viewModel.hasInitError.collectAsStateWithLifecycle()
+
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
@@ -315,9 +326,10 @@ private fun MapDetailsSection(
             LazyRow(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .padding(vertical = 6.dp)
                     .clip(RoundedCornerShape(AppDimens.cornerSmall)),
                 horizontalArrangement = Arrangement.spacedBy(AppDimens.spacerMedium, Alignment.CenterHorizontally),
-                contentPadding = PaddingValues(vertical = AppDimens.spacerMedium),
+                contentPadding = PaddingValues(bottom = 1.dp)
             ) {
                 items(availableZones) { zone ->
                     CustomFilter(
@@ -334,10 +346,15 @@ private fun MapDetailsSection(
         if (selectedCrousId != null) {
             RestaurantList(
                 restaurants = regionalRestaurants,
-                isLoading = false,
+                isLoading = viewModel.isLoading.collectAsStateWithLifecycle().value,
+                isInitialLoading = isInitialLoading,
+                isInitError = isInitError,
+                onRetry = { viewModel.retryInitialization() },
+                isDeepLinkPending = isDeepLinkPending,
                 favoriteIds = favoriteIds,
                 newRestaurantIds = newRestaurantIds,
                 isPrecisionExact = isPrecisionExact,
+                maxDistanceSetting = maxDistanceSetting,
                 onRestaurantClick = { restaurant -> selectedRestaurantState.value = restaurant },
                 modifier = Modifier
                     .weight(1f)

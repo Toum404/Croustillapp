@@ -8,28 +8,25 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,18 +39,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.toClipEntry
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
@@ -61,7 +54,9 @@ import androidx.core.os.ConfigurationCompat
 import fr.croustillapp.R
 import fr.croustillapp.data.helper.isToday
 import fr.croustillapp.data.helper.isTomorrow
+import fr.croustillapp.data.model.RestaurantInsightsData
 import fr.croustillapp.data.model.UiMenu
+import fr.croustillapp.data.translator.getPeriodTranslation
 import fr.croustillapp.extra.addMenuToCalendar
 import fr.croustillapp.ui.theme.AppDimens
 import fr.croustillapp.ui.theme.Jersey10Family
@@ -83,17 +78,13 @@ fun BsSectionMenu(
     restaurantName: String,
     restaurantAddress: String,
     dailyMenus: List<UiMenu>,
+    insights: RestaurantInsightsData?,
     onMenuSelected: (UiMenu?) -> Unit,
 ) {
     val context = LocalContext.current
-    val density = LocalDensity.current
 
     val clipboard = LocalClipboard.current
     val coroutineScope = rememberCoroutineScope()
-
-    val actionExport = stringResource(R.string.menu_act_export)
-    val actionCalendar = stringResource(R.string.menu_act_event)
-    val actionCopy = stringResource(R.string.menu_act_copy)
 
     val titleShare = stringResource(R.string.menu_title_share)
     val success = stringResource(R.string.copie_toast)
@@ -194,383 +185,327 @@ fun BsSectionMenu(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .animateContentSize(
-                animationSpec = tween(durationMillis = AppDimens.ANIMATION, easing = LinearEasing)
-            )
-            .clip(RoundedCornerShape(AppDimens.cornerSmall))
-            .background(color = MaterialTheme.colorScheme.surfaceContainer)
-            .padding(AppDimens.paddingBig)
-    ) {
-        Text(
-            text = stringResource(id = R.string.bs_label_menu),
-            style = MaterialTheme.typography.titleMedium.copy(
-                fontSize = 20.sp
-            ),
-            color = MaterialTheme.colorScheme.primary,
-            fontFamily = Jersey10Family
-        )
+    val menuNull = stringResource(R.string.error_menu_null)
+    val menuRare = stringResource(R.string.error_menu_rare)
+    val menuTard = stringResource(R.string.error_menu_tard)
 
-        Spacer(modifier = Modifier.height(AppDimens.spacerMedium))
+    val insightAlert = remember(insights) {
+        val couverture = insights?.couverture?.tauxCouverture ?: return@remember null
+        val delai = insights.delaiPublication.moyenneJours ?: 0.0
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        when {
+            couverture == 0.0 -> menuNull
+            couverture < 50.0 -> menuRare
+            couverture > 50 && delai < 1.0 -> menuTard
+            else -> null
+        }
+    }
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+
+        Spacer(modifier = Modifier.height(if (insightAlert != null) 6.dp else AppDimens.spacerBig))
+
+        insightAlert?.let { message ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .offset(y = 10.dp)
+                    .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
+                    .background(MaterialTheme.colorScheme.tertiaryContainer)
+                    .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .animateContentSize(
+                    animationSpec = tween(durationMillis = AppDimens.ANIMATION, easing = LinearEasing)
+                )
+                .clip(RoundedCornerShape(AppDimens.cornerSmall))
+                .background(color = MaterialTheme.colorScheme.surfaceContainer)
+                .padding(AppDimens.paddingBig)
         ) {
-            CustomFilter(
-                modifier = Modifier.weight(1f),
-                selected = selectedSegment == 0,
-                onClick = {
-                    selectedSegment = 0
-                    customSelectedDateIndex = null
-                },
-                label = {
-                    Text(
-                        text = stringResource(R.string.bs_chp_ajd),
-                        modifier = Modifier.fillMaxWidth(),
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+            Text(
+                text = stringResource(R.string.bs_label_menu),
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontSize = 20.sp
+                ),
+                color = MaterialTheme.colorScheme.primary,
+                fontFamily = Jersey10Family
             )
 
-            CustomFilter(
-                modifier = Modifier.weight(1f),
-                selected = selectedSegment == 1,
-                onClick = {
-                    selectedSegment = 1
-                    customSelectedDateIndex = null
-                },
-                shape = RoundedCornerShape(6.dp),
-                label = {
-                    Text(
-                        text = stringResource(R.string.bs_chip_dem),
-                        modifier = Modifier.fillMaxWidth(),
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            )
+            Spacer(modifier = Modifier.height(AppDimens.spacerMedium))
 
-            CustomFilter(
-                modifier = Modifier.weight(1f),
-                selected = selectedSegment == 2,
-                onClick = {
-                    showDatePicker = true
-                },
-                enabled = !hasNoMenus,
-                shape = RoundedCornerShape(6.dp),
-                leadingIcon = {
-                    if (selectedDateText != null) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_visual_check),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-                },
-                label = {
-                    if (selectedDateText != null) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                CustomFilter(
+                    modifier = Modifier.weight(1f),
+                    selected = selectedSegment == 0,
+                    onClick = {
+                        selectedSegment = 0
+                        customSelectedDateIndex = null
+                    },
+                    label = {
                         Text(
-                            text = selectedDateText,
+                            text = stringResource(R.string.bs_chp_ajd),
                             modifier = Modifier.fillMaxWidth(),
                             textAlign = TextAlign.Center,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            fontSize = 13.sp
+                            overflow = TextOverflow.Ellipsis
                         )
-                    } else {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_ddm_calendar),
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                            )
-                        }
                     }
-                }
-            )
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        if (currentMenu != null) {
-            val hasPointsSystem = remember(currentMenu) {
-                currentMenu.repas.any { repas ->
-                    repas.categories.any { cat ->
-                        cat.plats.any { plat -> plat.points != null }
-                    }
-                }
-            }
-
-            currentMenu.repas.firstOrNull()?.categories?.forEach { cat ->
-                Text(
-                    text = cat.libelle.uppercase(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)
                 )
 
-                cat.plats.forEach { plat ->
-                    var showDropdownItem by remember { mutableStateOf(false) }
-                    var pressOffsetItem by remember { mutableStateOf(DpOffset.Zero) }
+                CustomFilter(
+                    modifier = Modifier.weight(1f),
+                    selected = selectedSegment == 1,
+                    onClick = {
+                        selectedSegment = 1
+                        customSelectedDateIndex = null
+                    },
+                    shape = RoundedCornerShape(6.dp),
+                    label = {
+                        Text(
+                            text = stringResource(R.string.bs_chip_dem),
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                )
 
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .pointerInput(Unit) {
-                                detectTapGestures(
-                                    onLongPress = { offset ->
-                                        pressOffsetItem = with(density) {
-                                            DpOffset(offset.x.toDp(), offset.y.toDp())
-                                        }
-                                        showDropdownItem = true
-                                    }
-                                )
-                            }
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 8.dp, top = 2.dp, bottom = 2.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "▪ ${plat.libelle}",
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontSize = 14.sp,
-                                lineHeight = 20.sp,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.weight(if (hasPointsSystem) 0.80f else 1f)
+                CustomFilter(
+                    modifier = Modifier.weight(1f),
+                    selected = selectedSegment == 2,
+                    onClick = {
+                        showDatePicker = true
+                    },
+                    enabled = !hasNoMenus,
+                    shape = RoundedCornerShape(6.dp),
+                    leadingIcon = {
+                        if (selectedDateText != null) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_visual_check),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.size(16.dp)
                             )
-
-                            if (hasPointsSystem) {
-                                VerticalDivider(
-                                    modifier = Modifier
-                                        .height(16.dp)
-                                        .padding(horizontal = 8.dp),
-                                    thickness = 1.dp,
-                                    color = MaterialTheme.colorScheme.outlineVariant
+                        }
+                    },
+                    label = {
+                        if (selectedDateText != null) {
+                            Text(
+                                text = selectedDateText,
+                                modifier = Modifier.fillMaxWidth(),
+                                textAlign = TextAlign.Center,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                fontSize = 13.sp
+                            )
+                        } else {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_ddm_calendar),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
                                 )
-
-                                Box(
-                                    modifier = Modifier.weight(0.20f),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    if (plat.points != null) {
-                                        Text(
-                                            text = "${plat.points} ${stringResource(R.string.bs_menu_pts)}",
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 13.sp,
-                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                            textAlign = TextAlign.Center,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Visible
-                                        )
-                                    }
-                                }
                             }
                         }
+                    }
+                )
+            }
 
-                        DropdownMenu(
-                            expanded = showDropdownItem,
-                            onDismissRequest = { showDropdownItem = false },
-                            offset = pressOffsetItem,
-                            modifier = Modifier.background(MaterialTheme.colorScheme.background)
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text(actionExport) },
-                                onClick = {
-                                    showDropdownItem = false
+            Spacer(modifier = Modifier.height(12.dp))
 
-                                    currentMenu.let { menu ->
-                                        val dateStr = menu.date
-                                        val url = "https://api.croustillant.menu/v1/restaurants/$restaurantId/menu/$dateStr/image"
+            if (currentMenu != null) {
 
-                                        coroutineScope.launch {
-                                            try {
-                                                val imageFile = withContext(Dispatchers.IO) {
-                                                    val file = File(
-                                                        context.cacheDir,
-                                                        "menu_${restaurantId}_$dateStr.png"
-                                                    )
-                                                    URL(url).openStream().use { input ->
-                                                        file.outputStream().use { output ->
-                                                            input.copyTo(output)
-                                                        }
-                                                    }
-                                                    file
-                                                }
+                currentMenu.repas.forEach { repas ->
 
-                                                val photoUri = FileProvider.getUriForFile(
-                                                    context,
-                                                    "${context.packageName}.fileprovider",
-                                                    imageFile
-                                                )
+                    val translatedPeriod = getPeriodTranslation(repas.type)
 
-                                                val sendIntent = Intent().apply {
-                                                    action = Intent.ACTION_SEND
-                                                    putExtra(Intent.EXTRA_STREAM, photoUri)
-                                                    type = "image/png"
-                                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                                }
-                                                val shareIntent = Intent.createChooser(sendIntent, titleShare)
-                                                context.startActivity(shareIntent)
+                    Text(
+                        text = translatedPeriod.uppercase(),
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp, bottom = 4.dp)
+                            .clip(RoundedCornerShape(AppDimens.cornerSmall))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .padding(vertical = 4.dp)
+                    )
 
-                                            } catch (_: Exception) {
+                    repas.categories.forEach { cat ->
+                        if (cat.plats.isNotEmpty()) {
+                            Text(
+                                text = cat.libelle.uppercase(),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(top = 16.dp)
+                            )
+
+                            HorizontalDivider(
+                                modifier = Modifier.padding(vertical = 6.dp),
+                                thickness = 1.dp,
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                            )
+
+                            cat.plats.forEach { plat ->
+                                PlatItemRow(
+                                    plat = plat,
+                                    onExportClick = {
+                                        currentMenu.let { menu ->
+                                            val dateStr = menu.date
+                                            val url = "https://api.croustillant.menu/v1/restaurants/$restaurantId/menu/$dateStr/image"
+
+                                            coroutineScope.launch {
                                                 try {
-                                                    val fallbackIntent = Intent().apply {
-                                                        action = Intent.ACTION_SEND
-                                                        putExtra(Intent.EXTRA_TEXT, url)
-                                                        type = "text/plain"
+                                                    val imageFile = withContext(Dispatchers.IO) {
+                                                        val file = File(context.cacheDir, "menu_${restaurantId}_$dateStr.png")
+                                                        URL(url).openStream().use { input ->
+                                                            file.outputStream().use { output -> input.copyTo(output) }
+                                                        }
+                                                        file
                                                     }
-                                                    val chooser = Intent.createChooser(fallbackIntent, titleShare)
-                                                    context.startActivity(chooser)
 
-                                                } catch (fallbackEx: Exception) {
-                                                    fallbackEx.printStackTrace()
+                                                    val photoUri = FileProvider.getUriForFile(
+                                                        context,
+                                                        "${context.packageName}.fileprovider",
+                                                        imageFile
+                                                    )
+
+                                                    val sendIntent = Intent().apply {
+                                                        action = Intent.ACTION_SEND
+                                                        putExtra(Intent.EXTRA_STREAM, photoUri)
+                                                        type = "image/png"
+                                                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                                    }
+                                                    context.startActivity(Intent.createChooser(sendIntent, titleShare))
+
+                                                } catch (_: Exception) {
+                                                    try {
+                                                        val fallbackIntent = Intent().apply {
+                                                            action = Intent.ACTION_SEND
+                                                            putExtra(Intent.EXTRA_TEXT, url)
+                                                            type = "text/plain"
+                                                        }
+                                                        val chooser = Intent.createChooser(fallbackIntent, titleShare)
+                                                        context.startActivity(chooser)
+                                                    } catch (_: Exception) {
+                                                        Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    },
+                                    onCalendarClick = {
+                                        addMenuToCalendar(
+                                            context = context,
+                                            restaurantName = restaurantName,
+                                            restaurantAddress = restaurantAddress,
+                                            currentMenu = currentMenu,
+                                            errorToast = error
+                                        )
+                                    },
+                                    onCopyClick = {
+                                        currentMenu.let { menu ->
+                                            val stringBuilder = StringBuilder()
+                                            menu.repas.forEach { r ->
+                                                r.categories.forEach { c ->
+                                                    stringBuilder.append("${c.libelle.uppercase()}\n")
+                                                    c.plats.forEach { p -> stringBuilder.append("- ${p.libelle}\n") }
+                                                    stringBuilder.append("\n")
+                                                }
+                                            }
+
+                                            coroutineScope.launch {
+                                                try {
+                                                    clipboard.setClipEntry(
+                                                        ClipData.newPlainText("Menu", stringBuilder.toString().trim()).toClipEntry()
+                                                    )
+                                                    Toast.makeText(context, success, Toast.LENGTH_SHORT).show()
+                                                } catch (_: Exception) {
                                                     Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
                                                 }
                                             }
                                         }
                                     }
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        painter = painterResource(id = R.drawable.ic_ddm_img),
-                                        modifier = Modifier.size(20.dp),
-                                        contentDescription = null
-                                    )
-                                }
-                            )
-
-                            DropdownMenuItem(
-                                text = { Text(actionCalendar) },
-                                onClick = {
-                                    showDropdownItem = false
-                                    addMenuToCalendar(
-                                        context = context,
-                                        restaurantName = restaurantName,
-                                        restaurantAddress = restaurantAddress,
-                                        currentMenu = currentMenu,
-                                        errorToast = error
-                                    )
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        painter = painterResource(id = R.drawable.ic_ddm_event),
-                                        modifier = Modifier.size(20.dp),
-                                        contentDescription = null
-                                    )
-                                }
-                            )
-
-                            DropdownMenuItem(
-                                text = { Text(actionCopy) },
-                                onClick = {
-                                    showDropdownItem = false
-
-                                    currentMenu.let { menu ->
-                                        val stringBuilder = StringBuilder()
-
-                                        menu.repas.forEach { repas ->
-                                            repas.categories.forEach { cat ->
-                                                stringBuilder.append("${cat.libelle.uppercase()}\n")
-                                                cat.plats.forEach { plat ->
-                                                    stringBuilder.append("• ${plat.libelle}\n")
-                                                }
-                                                stringBuilder.append("\n")
-                                            }
-                                        }
-
-                                        val textToCopy = stringBuilder.toString().trim()
-
-                                        coroutineScope.launch {
-                                            try {
-                                                clipboard.setClipEntry(
-                                                    ClipData.newPlainText("Menu", textToCopy).toClipEntry()
-                                                )
-                                                Toast.makeText(context, success, Toast.LENGTH_SHORT).show()
-                                            } catch (_: Exception) {
-                                                Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
-                                            }
-                                        }
-                                    }
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        painter = painterResource(id = R.drawable.ic_copy_off),
-                                        modifier = Modifier.size(20.dp),
-                                        contentDescription = stringResource(R.string.copie_action)
-                                    )
-                                }
-                            )
+                                )
+                            }
                         }
                     }
                 }
-            }
-        } else {
-            val isCustomEmptyState = selectedSegment == 2 && customSelectedDateIndex == null
+            } else {
+                val isCustomEmptyState = selectedSegment == 2 && customSelectedDateIndex == null
 
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(AppDimens.bsSectionMenu)
-                    .then(
-                        if (isCustomEmptyState) {
-                            Modifier
-                                .clickable(
-                                    indication = null,
-                                    interactionSource = remember { MutableInteractionSource() }
-                                ) { showDatePicker = true }
-                        } else {
-                            Modifier
-                        }
-                    ),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Spacer(modifier = Modifier.height(AppDimens.spacerMedium))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(AppDimens.bsSectionMenu)
+                        .then(
+                            if (isCustomEmptyState) {
+                                Modifier
+                                    .clickable(
+                                        indication = null,
+                                        interactionSource = remember { MutableInteractionSource() }
+                                    ) { showDatePicker = true }
+                            } else {
+                                Modifier
+                            }
+                        ),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Spacer(modifier = Modifier.height(AppDimens.spacerMedium))
 
-                val topText = if (selectedSegment == 2 && customSelectedDateIndex == null) {
-                    stringResource(R.string.bs_menu_empty)
-                } else {
-                    formattedFullDate
-                }
+                    val topText = if (selectedSegment == 2 && customSelectedDateIndex == null) {
+                        stringResource(R.string.bs_menu_empty)
+                    } else {
+                        formattedFullDate
+                    }
 
-                if (topText != null) {
+                    if (topText != null) {
+                        Text(
+                            text = topText,
+                            style = MaterialTheme.typography.bodySmall,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    val bottomText = if (selectedSegment == 2 && customSelectedDateIndex == null) {
+                        stringResource(R.string.bs_menu_select)
+                    } else {
+                        stringResource(R.string.bs_aucun_menu)
+                    }
+
                     Text(
-                        text = topText,
-                        style = MaterialTheme.typography.bodySmall,
+                        text = bottomText,
+                        style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center
                     )
+
+                    Spacer(modifier = Modifier.height(AppDimens.spacerMedium))
                 }
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                val bottomText = if (selectedSegment == 2 && customSelectedDateIndex == null) {
-                    stringResource(R.string.bs_menu_select)
-                } else {
-                    stringResource(R.string.bs_aucun_menu)
-                }
-
-                Text(
-                    text = bottomText,
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center
-                )
-
-                Spacer(modifier = Modifier.height(AppDimens.spacerMedium))
             }
         }
     }

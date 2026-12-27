@@ -7,17 +7,18 @@
 
     <string name="bs_statut_tit">Aktuell %1$s</string>
     <string name="bs_statut_on">Offen</string>
-    <string name="bs_statut_off">Geschlossen</string>
+    <string name="bs_statut_off">Zu</string>
 
     <string name="distance_meters">In %1$d m</string>
     <string name="distance_kilometers">In %1$.1f km</string>
 
     <string name="bs_label_horaires">Öffnungszeiten</string>
-    <string name="bs_aucun_horaire">Öffnungszeiten nicht bekannt gegeben</string>
+    <string name="bs_aucun_horaire">Keine Öffnungszeiten verfügbar</string>
     <string name="bs_info_horaires">Automatisch generiert. Unverbindliche Zeiten.</string>
 
     <string name="bs_alert_ajd">Heute: %1$s</string>
     <string name="bs_alert_dem">Morgen: %1$s</string>
+    <string name="bs_alert_both">Heute: %1$s | Morgen: %2$s</string>
 
     <string name="bs_colonne_matin">Morgens</string>
     <string name="bs_colonne_midi">Mittags</string>
@@ -30,8 +31,6 @@
     <string name="bs_aucun_menu">Kein Menü mitgeteilt</string>
     <string name="bs_erreur_menu">Warte auf Verbindung</string>
 
-    <string name="bs_menu_pts">Pkt.</string>
-
     <string name="bs_chp_ajd">Heute</string>
     <string name="bs_chip_dem">Morgen</string>
 
@@ -40,4 +39,10 @@
     <string name="bs_btn_3">Auswählen</string>
 
     <string name="bas_info_code">Code</string>
+
+    <string name="menu_act_export">Exportieren</string>
+    <string name="menu_act_event">Termin</string>
+    <string name="menu_act_copy">Kopieren</string>
+    <string name="menu_act_error">Ein Fehler ist aufgetreten</string>
+    <string name="menu_title_share">Menü teilen</string>
 </resources>

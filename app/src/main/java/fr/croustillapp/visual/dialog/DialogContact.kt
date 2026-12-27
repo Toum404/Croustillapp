@@ -232,7 +232,7 @@ fun DialogContact(
 
                 Icon(
                     painter = painterResource(id = R.drawable.ic_bs_close),
-                    contentDescription = stringResource(id = R.string.bs_btn_1),
+                    contentDescription = stringResource(R.string.bs_btn_1),
                     tint = if (isClosePressed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier
                         .align(Alignment.TopEnd)

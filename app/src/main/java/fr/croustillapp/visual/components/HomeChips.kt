@@ -2,15 +2,18 @@ package fr.croustillapp.visual.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -18,6 +21,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.croustillapp.R
 import fr.croustillapp.data.translator.getTranslationForType
+import fr.croustillapp.ui.theme.AppDimens
 import fr.croustillapp.visual.restaurant.RestaurantViewModel
 
 @Composable
@@ -43,15 +47,17 @@ fun HomeFilterRow(
         LazyRow(
             modifier = Modifier
                 .fillMaxWidth()
-                .clipToBounds(),
+                .clipToBounds()
+                .clip(RoundedCornerShape(AppDimens.cornerSmall)),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            contentPadding = PaddingValues(bottom = 1.dp)
         ) {
             item {
                 CustomFilter(
                     selected = showOnlyOpen,
                     onClick = { viewModel.toggleOnlyOpen(!showOnlyOpen) },
-                    label = { Text(text = stringResource(id = R.string.bs_statut_on), maxLines = 1) }
+                    label = { Text(text = stringResource(R.string.bs_statut_on), maxLines = 1) }
                 )
             }
             item {
@@ -61,7 +67,7 @@ fun HomeFilterRow(
                     label = {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_filtre_pmr),
-                            contentDescription = stringResource(id = R.string.statut_pmr),
+                            contentDescription = stringResource(R.string.statut_pmr),
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -74,7 +80,7 @@ fun HomeFilterRow(
                     label = {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_filtre_izly),
-                            contentDescription = stringResource(id = R.string.statut_izly),
+                            contentDescription = stringResource(R.string.statut_izly),
                             modifier = Modifier.size(24.dp)
                         )
                     }
@@ -96,7 +102,7 @@ fun HomeFilterRow(
                         )
                     },
                     dropdownItemLabelProvider = { region ->
-                        Text(text = if (region == "Toutes") stringResource(R.string.type) else region)
+                        Text(text = if (region == "Toutes") stringResource(R.string.region) else region)
                     }
                 )
             }

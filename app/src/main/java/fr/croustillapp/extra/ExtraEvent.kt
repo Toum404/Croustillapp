@@ -37,7 +37,7 @@ fun addMenuToCalendar(
             repas.categories.forEach { cat ->
                 descriptionBuilder.append("${cat.libelle.uppercase()}\n")
                 cat.plats.forEach { plat ->
-                    descriptionBuilder.append("• ${plat.libelle}\n")
+                    descriptionBuilder.append("- ${plat.libelle}\n")
                 }
                 descriptionBuilder.append("\n")
             }

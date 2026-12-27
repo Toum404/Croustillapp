@@ -2,20 +2,8 @@
 <resources>
 
     <string name="api_exclu">Von %1$s</string>
-    <string name="url_api">https://croustillant.menu/en</string>
     <string name="url_action_erreur">Link konnte nicht geöffnet werden</string>
-
-
-    <string name="action_effacer">Löschen</string>
-
 
     <string name="copie_toast">In Zwischenablage kopiert!</string>
     <string name="copie_action">Kopieren</string>
-
-    <string name="menu_act_export">Exportieren</string>
-    <string name="menu_act_event">Termin</string> <!-- "Termin" ou "Ereignis", mais "Termin" est plus naturel pour un calendrier -->
-    <string name="menu_act_copy">Kopieren</string>
-    <string name="menu_act_error">Ein Fehler ist aufgetreten</string>
-    <string name="menu_title_share">Menü teilen</string>
-
 </resources>

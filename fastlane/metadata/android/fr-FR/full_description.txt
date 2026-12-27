@@ -1,7 +1,5 @@
 Croustillapp est une interface open-source pour l'API publique CROUStillant.menu (https://croustillant.menu/fr), vous permettant d'accéder aux informations de près de 1 000 restaurants universitaires référencés. L'application vous accompagne au quotidien pour consulter les menus des restaurants qui comptent pour vous.
 
-Vous pouvez naviguer parmi les restaurants grâce à la barre de recherche, aux filtres, ou directement depuis la carte interactive. L'application est utilisable hors-ligne : les données se mettront à jour dès que la connexion sera rétablie.
-
 L'accès à la position est optionnel et celle-ci peut être définie manuellement pour trier les restaurants selon la distance qui vous sépare d'eux. Le calcul des distances se fait en interne : Croustillapp ne partage votre position à aucun tiers.
 
 Toutes les données sont fournies par CROUStillant.menu, et Croustillapp n'est pas l'application officielle du projet.

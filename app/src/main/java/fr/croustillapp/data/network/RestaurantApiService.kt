@@ -8,6 +8,7 @@ import fr.croustillapp.data.model.ApiResponse
 import fr.croustillapp.data.model.MenuResponse
 import fr.croustillapp.data.model.MyJsonParser
 import fr.croustillapp.data.model.RestaurantDto
+import fr.croustillapp.data.model.RestaurantInsightsResponse
 import fr.croustillapp.data.model.RestaurantStatusMinimalResponse
 import kotlinx.serialization.Serializable
 import okhttp3.Cache
@@ -17,6 +18,7 @@ import retrofit2.Retrofit
 import retrofit2.http.GET
 import retrofit2.http.Headers
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 @Serializable
 data class SingleRestaurantResponse(
@@ -37,9 +39,16 @@ interface RestaurantApiService {
     @GET("v1/restaurants/status/minimal")
     suspend fun getRestaurantsStatus(): RestaurantStatusMinimalResponse
 
-    @Headers("Cache-Control: public, max-age=604800")
+    @Headers("Cache-Control: public, max-age=1800")
     @GET("v1/restaurants/{code}/menu")
     suspend fun getMenu(@Path("code") code: String): MenuResponse
+
+    @Headers("Cache-Control: public, max-age=604800")
+    @GET("v1/restaurants/{code}/insights")
+    suspend fun getRestaurantInsights(
+        @Path("code") code: String,
+        @Query("limit") limit: Int = 1
+    ): RestaurantInsightsResponse
 }
 
 object RetrofitClient {
@@ -81,16 +90,16 @@ object RetrofitClient {
                         val request = chain.request()
                         val response = chain.proceed(request)
 
-                        val cacheControlHeader = request.header("Cache-Control")
-                        val isNoCacheRequested = cacheControlHeader?.contains("no-cache") == true
+                        val requestedCacheControl = request.header("Cache-Control")
 
-                        if (isNoCacheRequested) {
-                            response
-                        } else {
+                        if (!requestedCacheControl.isNullOrEmpty()) {
                             response.newBuilder()
                                 .removeHeader("Pragma")
-                                .header("Cache-Control", "public, max-age=604800")
+                                .removeHeader("Cache-Control")
+                                .header("Cache-Control", requestedCacheControl)
                                 .build()
+                        } else {
+                            response
                         }
                     }
                     .build()

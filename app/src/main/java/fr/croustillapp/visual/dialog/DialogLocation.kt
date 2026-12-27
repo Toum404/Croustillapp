@@ -35,12 +35,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -51,6 +53,7 @@ import fr.croustillapp.R
 import fr.croustillapp.ui.theme.AppDimens
 import fr.croustillapp.ui.theme.Jersey10Family
 import fr.croustillapp.visual.restaurant.RestaurantViewModel
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,8 +72,42 @@ fun DialogLocation(
     val lonDouble = lonInput.toDoubleOrNull()
     val isValid = latDouble != null && latDouble in -90.0..90.0 && lonDouble != null && lonDouble in -180.0..180.0
 
+    val areFieldsEmpty = latInput.isEmpty() && lonInput.isEmpty()
+
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+
+    val errorLocationMsg = stringResource(R.string.error_location_toast)
+
+    val onSecondaryActionClick: () -> Unit = {
+        if (areFieldsEmpty) {
+            coroutineScope.launch {
+                val location = viewModel.fetchCurrentLocationForDialog()
+                if (location != null) {
+                    latInput = location.first.toString()
+                    lonInput = location.second.toString()
+                } else {
+                    android.widget.Toast.makeText(
+                        context,
+                        errorLocationMsg,
+                        android.widget.Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        } else {
+            latInput = ""
+            lonInput = ""
+        }
+    }
+
+    val secondaryButtonText = if (areFieldsEmpty) {
+        stringResource(R.string.dialog_btn_position)
+    } else {
+        stringResource(R.string.dialog_btn_effacer)
+    }
 
     BasicAlertDialog(
         onDismissRequest = onDismissRequest
@@ -128,15 +165,12 @@ fun DialogLocation(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             OutlinedButton(
-                                onClick = {
-                                    latInput = ""
-                                    lonInput = ""
-                                },
+                                onClick = onSecondaryActionClick,
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(AppDimens.cornerSmall)
                             ) {
                                 Text(
-                                    text = stringResource(R.string.dialog_btn_effacer),
+                                    text = secondaryButtonText,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -178,21 +212,18 @@ fun DialogLocation(
                         Spacer(modifier = Modifier.height(AppDimens.spacerMedium))
 
                         OutlinedButton(
-                            onClick = {
-                                latInput = ""
-                                lonInput = ""
-                            },
+                            onClick = onSecondaryActionClick,
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(AppDimens.cornerSmall)
                         ) {
-                            Text(text = stringResource(R.string.dialog_btn_effacer))
+                            Text(text = secondaryButtonText)
                         }
                     }
                 }
 
                 Icon(
                     painter = painterResource(id = R.drawable.ic_bs_close),
-                    contentDescription = stringResource(id = R.string.bs_btn_1),
+                    contentDescription = stringResource(R.string.bs_btn_1),
                     tint = if (isClosePressed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier
                         .align(Alignment.TopEnd)

@@ -39,7 +39,7 @@ fun BsSectionFeature(restaurant: Restaurant) {
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = stringResource(id = R.string.bas_info_code),
+                    text = stringResource(R.string.bas_info_code),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -58,7 +58,7 @@ fun BsSectionFeature(restaurant: Restaurant) {
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
             FeatureIcon(
                 iconRes = if (restaurant.pmr) R.drawable.ic_filtre_pmr else R.drawable.ic_visual_false,
-                label = stringResource(id = R.string.statut_pmr),
+                label = stringResource(R.string.statut_pmr),
                 isActive = restaurant.pmr
             )
         }
@@ -68,7 +68,7 @@ fun BsSectionFeature(restaurant: Restaurant) {
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
             FeatureIcon(
                 iconRes = if (restaurant.acceptsIzly) R.drawable.ic_filtre_izly else R.drawable.ic_visual_false,
-                label = stringResource(id = R.string.statut_izly),
+                label = stringResource(R.string.statut_izly),
                 isActive = restaurant.acceptsIzly
             )
         }

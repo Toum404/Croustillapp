@@ -42,7 +42,7 @@ fun CustomSwitch(
     }
 
     val thumbColor = if (enabled) {
-        if (checked) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+        if (checked) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
     }
@@ -50,7 +50,7 @@ fun CustomSwitch(
     val borderColor = if (enabled && checked) {
         MaterialTheme.colorScheme.primary
     } else {
-        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+        MaterialTheme.colorScheme.outlineVariant
     }
 
     Box(

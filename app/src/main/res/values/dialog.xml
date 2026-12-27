@@ -32,13 +32,20 @@
     <string name="dialog_txt_lon">Longitude (-180 à 180)</string>
     <string name="dialog_btn_appliquer">Appliquer</string>
     <string name="dialog_btn_effacer">Effacer</string>
+    <string name="dialog_btn_position">Ma position</string>
 
     <string name="dialog_btn_ics">ICS</string>
     <string name="dialog_minimal_titre">Mode minimal</string>
-    <string name="dialog_minimal_description">Affiche des événements de 15 minutes (8h, 12h, 19h) plutôt que les horaires d\'ouverture, pour ne pas encombrer votre agenda.</string>
+    <string name="dialog_minimal_description">Affiche des événements de 15 minutes (8h, 12h, 19h) plutôt que les horaires d’ouverture, pour ne pas encombrer votre agenda.</string>
     <string name="dialog_btn_agenda">Ajouter à Google Agenda</string>
     <string name="dialog_btn_copy">Copier le lien</string>
+    <string name="dialog_btn_select">Tout cocher</string>
 
     <string name="dialog_checkbox_on">Sélectionné</string>
     <string name="dialog_checkbox_off">Non sélectionné</string>
+
+    <string name="dialog_debug_tit">Effacer</string>
+    <string name="dialog_debug_fav">les favoris</string>
+    <string name="dialog_debug_data">le cache</string>
+    <string name="dialog_debug_btn">Relancer</string>
 </resources>

@@ -69,11 +69,22 @@ object HolidayHelper {
         val today = LocalDate.now()
         val tomorrow = today.plusDays(1)
 
-        getHolidayNameRes(today, isDroitLocal)?.let { resId ->
+        val todayHoliday = getHolidayNameRes(today, isDroitLocal)
+        val tomorrowHoliday = getHolidayNameRes(tomorrow, isDroitLocal)
+
+        if (todayHoliday != null && tomorrowHoliday != null) {
+            return HolidayAlertData(
+                targetDayType = DayType.TODAY,
+                holidayStringRes = todayHoliday,
+                tomorrowHolidayStringRes = tomorrowHoliday
+            )
+        }
+
+        todayHoliday?.let { resId ->
             return HolidayAlertData(targetDayType = DayType.TODAY, holidayStringRes = resId)
         }
 
-        getHolidayNameRes(tomorrow, isDroitLocal)?.let { resId ->
+        tomorrowHoliday?.let { resId ->
             return HolidayAlertData(targetDayType = DayType.TOMORROW, holidayStringRes = resId)
         }
 
@@ -82,4 +93,4 @@ object HolidayHelper {
 }
 
 enum class DayType { TODAY, TOMORROW }
-data class HolidayAlertData(val targetDayType: DayType, val holidayStringRes: Int)
+data class HolidayAlertData(val targetDayType: DayType, val holidayStringRes: Int, val tomorrowHolidayStringRes: Int? = null)

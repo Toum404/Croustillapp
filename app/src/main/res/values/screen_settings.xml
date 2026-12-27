@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="api_mention">"Données fournies par "</string>
+    <string name="bs_qr_txt">Scannez le QR code pour télécharger la dernière version de l’application !</string>
 
     <string name="info_api_discord">Discord</string>
     <string name="info_api_app">Appli</string>
@@ -15,7 +16,7 @@
 
     <string name="bloc_langage">Langage</string>
 
-    <string name="ddm_app">Langue de l\'application</string>
+    <string name="ddm_app">Langue de l’application</string>
     <string name="ddm_app_desc">Les menus ne sont pas traduis</string>
 
     <string name="ddm_link">Langue des liens</string>
@@ -24,7 +25,7 @@
 
     <string name="bloc_apparence">Apparence</string>
 
-    <string name="ddm_theme">Thème de l\'application</string>
+    <string name="ddm_theme">Thème de l’application</string>
     <string name="ddm_theme_desc">Système, clair ou sombre</string>
 
     <string name="theme_system">Système</string>
@@ -35,12 +36,7 @@
     <string name="switch_noir_desc">Fond adapté aux écrans AMOLED</string>
 
     <string name="switch_dynamique">Couleurs dynamiques</string>
-    <string name="switch_dynamique_desc">Teintes adaptées au fond d\'écran</string>
-
-    <string name="sb_contraste">Niveau de contraste</string>
-    <string name="sb_contraste_1">Contraste moyen</string>
-    <string name="sb_contraste_2">Contraste élevé</string>
-    <string name="sb_contraste_0">Contraste standard</string>
+    <string name="switch_dynamique_desc">Teintes adaptées au fond d’écran</string>
 
 
     <string name="bloc_localisation">Localisation</string>
@@ -54,12 +50,25 @@
     <string name="switch_manu">Position définie</string>
     <string name="switch_manu_desc">Coordonnées personnalisées</string>
 
+    <string name="ddm_affichage">Distance d’affichage</string>
+    <string name="ddm_affichage_desc">Limite de l’écran principal</string>
+    <string name="ddm_affichage_jms">Jamais</string>
+    <string name="ddm_affichage_tjrs">Toujours</string>
+
 
     <string name="bloc_carte">Carte</string>
 
-    <string name="switch_boutons">Boutons d\'accessibilité</string>
+    <string name="switch_boutons">Boutons d’accessibilité</string>
     <string name="switch_boutons_desc">Boutons - | + sur la carte</string>
 
     <string name="switch_noms">Anciens noms de région</string>
-    <string name="switch_noms_desc">Noms des régions d\'avant 2016</string>
+    <string name="switch_noms_desc">Noms des régions d’avant 2016</string>
+
+
+    <string name="bloc_debug">Débogage</string>
+
+    <string name="btn_reset">Effacer les données</string>
+    <string name="btn_reset_desc">Réinitialiser les favoris / le cache</string>
+    <string name="bs_reset_tit">Un problème persiste ?</string>
+    <string name="bs_reset_desc">Si vous rencontrez un problème récurrent et qu’aucune action ne permet d’y remédier, signalez-le sur GitHub !</string>
 </resources>

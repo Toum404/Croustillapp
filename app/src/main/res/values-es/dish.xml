@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dish_inconnu">Desconocido</string>
+
+    <string name="dish_entree">Entrada</string>
+    <string name="dish_plat">Plato principal</string>
+    <string name="dish_accompagnement">Acompañamiento</string>
+    <string name="dish_dessert">Postre</string>
+    <string name="dish_fromage">Queso</string>
+    <string name="dish_boisson">Bebida</string>
+    <string name="dish_formule">Menú</string>
+    <string name="dish_autre">Otro</string>
+    <string name="dish_info">Info</string>
+</resources>

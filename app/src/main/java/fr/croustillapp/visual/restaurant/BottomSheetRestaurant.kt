@@ -222,10 +222,12 @@ fun RestaurantBottomSheet(
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
 
+            val isSheetFullyExpanded = sheetState.currentValue == SheetValue.Expanded && isSheetStable
+
             LazyColumn(
                 modifier = Modifier.fillMaxWidth(),
                 state = listState,
-                userScrollEnabled = isSheetStable
+                userScrollEnabled = isSheetFullyExpanded
             ) {
                 item {
                     BottomSheetHeaderContainer(
@@ -470,15 +472,11 @@ fun RestaurantBottomSheet(
                             )
                         }
 
-                        Spacer(modifier = Modifier.height(AppDimens.spacerBig))
-
                         BsSectionSchedule(
                             horaires = currentRestaurant.horaires,
                             joursOuverts = currentRestaurant.joursOuvert,
                             zone = currentRestaurant.zone
                         )
-
-                        Spacer(modifier = Modifier.height(AppDimens.spacerBig))
 
                         var selectedMenu by remember { mutableStateOf<UiMenu?>(null) }
 
@@ -491,6 +489,7 @@ fun RestaurantBottomSheet(
                                     restaurantName = restaurant.name,
                                     restaurantAddress = restaurant.adresse.toString(),
                                     dailyMenus = state.data,
+                                    insights = state.insights,
                                     onMenuSelected = { menu ->
                                         selectedMenu = menu
                                     }
@@ -513,7 +512,7 @@ fun RestaurantBottomSheet(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(AppDimens.bsSizeHeader)
+                    .height(AppDimens.bsSizeHeader + 30.dp)
                     .align(Alignment.TopCenter)
                     .graphicsLayer {
                         val scrollOffset = if (listState.firstVisibleItemIndex > 0) {
@@ -567,7 +566,7 @@ fun RestaurantBottomSheet(
                 painter = painterResource(
                     id = if (isFavorite) R.drawable.ic_bs_heart_on else R.drawable.ic_bs_heart_off
                 ),
-                contentDescription = stringResource(id = R.string.bs_btn_2),
+                contentDescription = stringResource(R.string.bs_btn_2),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
                     .align(Alignment.TopEnd)

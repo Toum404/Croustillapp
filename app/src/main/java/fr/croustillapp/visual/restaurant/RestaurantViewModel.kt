@@ -17,6 +17,7 @@ import fr.croustillapp.data.helper.RestaurantFilterHelper
 import fr.croustillapp.data.model.DailyMenuDto
 import fr.croustillapp.data.model.GeoJsonFeatureCollection
 import fr.croustillapp.data.model.Restaurant
+import fr.croustillapp.data.model.RestaurantInsightsData
 import fr.croustillapp.data.model.UiCategory
 import fr.croustillapp.data.model.UiMenu
 import fr.croustillapp.data.model.UiPlat
@@ -48,7 +49,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import retrofit2.HttpException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -110,6 +110,9 @@ class RestaurantViewModel(application: Application) : AndroidViewModel(applicati
     private val _isInitialLoading = MutableStateFlow(true)
     val isInitialLoading: StateFlow<Boolean> = _isInitialLoading.asStateFlow()
 
+    private val _hasInitError = MutableStateFlow(false)
+    val hasInitError: StateFlow<Boolean> = _hasInitError.asStateFlow()
+
     // =============================================================================================
     // 3. LOGIQUE DE LOCALISATION (LOCATION MANAGEMENT)
     // =============================================================================================
@@ -129,6 +132,7 @@ class RestaurantViewModel(application: Application) : AndroidViewModel(applicati
             null
         }
     )
+
     val userLocation: StateFlow<Pair<Double, Double>?> = _userLocation.asStateFlow()
 
     private val _isPrecisionExact = MutableStateFlow(false)
@@ -192,6 +196,14 @@ class RestaurantViewModel(application: Application) : AndroidViewModel(applicati
         sharedPreferences.edit { putBoolean("is_custom_location_enabled", false) }
         _isCustomLocationEnabled.value = false
         checkLocationPermissionAndFetch()
+    }
+
+    suspend fun fetchCurrentLocationForDialog(): Pair<Double, Double>? {
+        return if (locationRepository.hasLocationPermissions() && locationRepository.isLocationEnabled()) {
+            locationRepository.fetchCurrentLocation()
+        } else {
+            null
+        }
     }
 
     // =============================================================================================
@@ -352,9 +364,13 @@ class RestaurantViewModel(application: Application) : AndroidViewModel(applicati
         }
 
         viewModelScope.launch {
-            restaurantRepository.getAllRestaurantEntities().collect { _ ->
-                if (_isInitialLoading.value) {
-                    _isInitialLoading.value = false
+            _isInitialLoading.collect { isLoading ->
+                if (!isLoading) {
+                    _isDeepLinkPending.value = false
+                    pendingDeepLinkRestaurantId?.let { restaurantId ->
+                        pendingDeepLinkRestaurantId = null
+                        loadSingleRestaurantFromDeepLink(restaurantId)
+                    }
                 }
             }
         }
@@ -405,14 +421,7 @@ class RestaurantViewModel(application: Application) : AndroidViewModel(applicati
                 if (isOnline) {
                     loadData(forceRefresh = true)
                 } else {
-                    isCurrentlyLoading = true
-                    _isLoading.value = true
-                    try {
-                        restaurantRepository.loadRestaurantsFromAssetJson(getApplication())
-                    } finally {
-                        _isLoading.value = false
-                        isCurrentlyLoading = false
-                    }
+                    _isLoading.value = false
                 }
             } else {
                 loadData(forceRefresh = false)
@@ -427,34 +436,48 @@ class RestaurantViewModel(application: Application) : AndroidViewModel(applicati
         try {
             if (forceRefresh) {
                 _isLoading.value = true
-
-                val existingEntities = restaurantRepository.getAllRestaurantEntities().first()
-                val existingIds = existingEntities.map { it.id }.toSet()
-                val wasDatabaseEmpty = existingIds.isEmpty()
-
+                val existingCount = restaurantRepository.getRestaurantsCount()
                 val success = restaurantRepository.refreshRestaurantsIfPossible()
 
-                if (success && !wasDatabaseEmpty) {
-                    val updatedEntities = restaurantRepository.getAllRestaurantEntities().first()
-                    val updatedIds = updatedEntities.map { id -> id.id }.toSet()
-                    val newlyAdded = updatedIds - existingIds
-                    if (newlyAdded.isNotEmpty()) {
-                        _newRestaurantIds.value += newlyAdded
-                    }
+                _hasInitError.value = !success && existingCount == 0
+            }
+
+            val catalogUpdated = restaurantRepository.checkCatalogFreshnessIfNeeded()
+
+            if (!catalogUpdated) {
+                val newlyDetectedIds = restaurantRepository.refreshStatusesIfNeeded()
+                if (newlyDetectedIds.isNotEmpty()) {
+                    _newRestaurantIds.value += newlyDetectedIds
                 }
             }
-            restaurantRepository.refreshStatusesIfNeeded()
+
         } catch (e: Exception) {
             if (e is CancellationException) throw e
+            val existingCount = restaurantRepository.getRestaurantsCount()
+            if (existingCount == 0) {
+                _hasInitError.value = true
+            }
         } finally {
             _isLoading.value = false
+            _isInitialLoading.value = false
             isCurrentlyLoading = false
         }
+    }
+
+    fun retryInitialization() {
+        _hasInitError.value = false
+        _isInitialLoading.value = true
+        checkAndLoadData()
     }
 
     // =============================================================================================
     // 8. MENUS & DEEP LINKS
     // =============================================================================================
+
+    private var pendingDeepLinkRestaurantId: String? = null
+
+    private val _isDeepLinkPending = MutableStateFlow(false)
+    val isDeepLinkPending: StateFlow<Boolean> = _isDeepLinkPending.asStateFlow()
 
     private val _menuState = MutableStateFlow<MenuUiState>(MenuUiState.Idle)
     val menuState: StateFlow<MenuUiState> = _menuState.asStateFlow()
@@ -465,7 +488,10 @@ class RestaurantViewModel(application: Application) : AndroidViewModel(applicati
     sealed class MenuUiState {
         object Idle : MenuUiState()
         object Loading : MenuUiState()
-        data class Success(val data: List<UiMenu>) : MenuUiState()
+        data class Success(
+            val data: List<UiMenu>,
+            val insights: RestaurantInsightsData? = null
+        ) : MenuUiState()
         object Error : MenuUiState()
     }
 
@@ -479,38 +505,85 @@ class RestaurantViewModel(application: Application) : AndroidViewModel(applicati
 
             try {
                 delay(1000.milliseconds)
-                val response = restaurantRepository.getMenu(restaurantId)
-                if (response.success) {
-                    val uiMenus = mapToUiMenus(response.data)
-                    _menuState.value = MenuUiState.Success(uiMenus)
-                } else {
-                    _menuState.value = MenuUiState.Success(emptyList())
+
+                val uiMenus = try {
+                    fetchAndMapMenus(restaurantId)
+                } catch (e: retrofit2.HttpException) {
+                    if (e.code() == 404) {
+                        emptyList()
+                    } else {
+                        throw e
+                    }
                 }
+
+                val insightsData = fetchInsightsSafely(restaurantId)
+
+                _menuState.value = MenuUiState.Success(data = uiMenus, insights = insightsData)
+
             } catch (e: Exception) {
-                if (e is HttpException && e.code() == 404) {
-                    _menuState.value = MenuUiState.Success(emptyList())
-                } else {
-                    _menuState.value = MenuUiState.Error
-                }
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                handleMenuError(e)
             }
+        }
+    }
+
+    private suspend fun fetchAndMapMenus(restaurantId: String): List<UiMenu> {
+        val menuResponse = restaurantRepository.getMenu(restaurantId)
+        return if (menuResponse.success) mapToUiMenus(menuResponse.data) else emptyList()
+    }
+
+    private suspend fun fetchInsightsSafely(restaurantId: String): RestaurantInsightsData? {
+        return try {
+            val insightsResponse = restaurantRepository.getInsights(restaurantId)
+            if (insightsResponse.success) insightsResponse.data else null
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun handleMenuError(e: Exception) {
+        if (e is retrofit2.HttpException && e.code() == 404) {
+            _menuState.value = MenuUiState.Success(data = emptyList(), insights = null)
+        } else {
+            _menuState.value = MenuUiState.Error
         }
     }
 
     private fun mapToUiMenus(dtos: List<DailyMenuDto>): List<UiMenu> {
         return dtos.map { dto ->
             UiMenu(
+                code = dto.code,
                 date = dto.date,
                 repas = dto.repas.map { repasDto ->
                     UiRepas(
+                        code = repasDto.code,
                         type = repasDto.type,
                         categories = repasDto.categories.map { catDto ->
                             UiCategory(
+                                code = catDto.code,
                                 libelle = catDto.libelle,
                                 plats = catDto.plats.map { platDto ->
-                                    val parsed = parsePlatWithPoints(platDto.libelle)
+                                    val analyse = platDto.analyse
+
+                                    val hasPointsOrPrice = (analyse?.points != null) || (!analyse?.prix.isNullOrEmpty()) || (!analyse?.labels.isNullOrEmpty())
+
+                                    val finalLibelle = if (hasPointsOrPrice && !analyse.libelle.isNullOrBlank()) {
+                                        analyse.libelle
+                                    } else {
+                                        platDto.libelle
+                                    }
+
                                     UiPlat(
-                                        libelle = parsed.libelle,
-                                        points = parsed.points
+                                        code = platDto.code,
+                                        libelle = finalLibelle,
+                                        points = analyse?.points,
+                                        prix = analyse?.prix,
+                                        vegetarien = analyse?.vegetarien,
+                                        labels = analyse?.labels,
+                                        origines = analyse?.origines,
+                                        type = analyse?.type,
+                                        allergenes = analyse?.allergenesDeclares,
+                                        nature = analyse?.nature
                                     )
                                 }
                             )
@@ -518,20 +591,6 @@ class RestaurantViewModel(application: Application) : AndroidViewModel(applicati
                     )
                 }
             )
-        }
-    }
-
-    private data class ParsedPlat(val libelle: String, val points: String?)
-
-    private fun parsePlatWithPoints(rawLibelle: String): ParsedPlat {
-        val match = Regex("""(.*?)\b(\d+)\s*points?\b""", RegexOption.IGNORE_CASE).find(rawLibelle)
-        return if (match != null) {
-            ParsedPlat(
-                libelle = match.groupValues[1].trim().trimEnd('-', ':').trim(),
-                points = match.groupValues[2]
-            )
-        } else {
-            ParsedPlat(libelle = rawLibelle.trim(), points = null)
         }
     }
 
@@ -547,6 +606,12 @@ class RestaurantViewModel(application: Application) : AndroidViewModel(applicati
         viewModelScope.launch {
             if (restaurantId.isNullOrEmpty()) {
                 _deepLinkErrorEvent.value = R.string.error_restaurant_txt
+                return@launch
+            }
+
+            if (_isInitialLoading.value) {
+                pendingDeepLinkRestaurantId = restaurantId
+                _isDeepLinkPending.value = true
                 return@launch
             }
 
@@ -720,6 +785,36 @@ class RestaurantViewModel(application: Application) : AndroidViewModel(applicati
             if (systemLocale.language.startsWith("fr")) "fr" else "en"
         } else {
             if (userLinkPreference == "Français") "fr" else "en"
+        }
+    }
+
+    private val _maxDistanceFilter = MutableStateFlow(
+        sharedPreferences.getString("max_distance_filter", "always") ?: "always"
+    )
+    val maxDistanceFilter: StateFlow<String> = _maxDistanceFilter.asStateFlow()
+
+    fun setMaxDistanceFilter(optionKey: String) {
+        sharedPreferences.edit { putString("max_distance_filter", optionKey) }
+        _maxDistanceFilter.value = optionKey
+    }
+
+    suspend fun clearAppData(
+        context: Context,
+        clearFavorites: Boolean,
+        clearCache: Boolean
+    ): Boolean {
+        return try {
+            if (clearCache) {
+                context.cacheDir.deleteRecursively()
+
+                restaurantRepository.clearDatabase()
+            }
+            if (clearFavorites) {
+                favoriteManager.saveFavorites(emptySet())
+            }
+            true
+        } catch (_: Exception) {
+            false
         }
     }
 }

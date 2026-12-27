@@ -9,9 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -19,16 +17,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -36,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,11 +40,8 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -58,14 +49,18 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.croustillapp.R
 import fr.croustillapp.ui.theme.AppDimens
-import fr.croustillapp.ui.theme.Jersey10Family
-import fr.croustillapp.visual.components.CustomFilter
 import fr.croustillapp.visual.components.MainContainer
+import fr.croustillapp.visual.components.SettingsContentBloc
+import fr.croustillapp.visual.components.SettingsContentDDM
+import fr.croustillapp.visual.components.SettingsContentEpur
 import fr.croustillapp.visual.components.SettingsContentSlider
 import fr.croustillapp.visual.components.SettingsContentSwitch
 import fr.croustillapp.visual.components.SettingsHeader
+import fr.croustillapp.visual.dialog.DialogClearData
 import fr.croustillapp.visual.dialog.DialogLocation
+import fr.croustillapp.visual.dialog.QrCodeBottomSheet
 import fr.croustillapp.visual.restaurant.RestaurantViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun ScreenSettings(
@@ -86,11 +81,18 @@ fun ScreenSettings(
     val isOldNamesEnabled by viewModel.isOldNamesEnabled.collectAsStateWithLifecycle()
 
     val isCustomLocationEnabled by viewModel.isCustomLocationEnabled.collectAsStateWithLifecycle()
+
+    val selectedMaxDistance by viewModel.maxDistanceFilter.collectAsStateWithLifecycle()
+
+    var showQrCodeBottomSheet by remember { mutableStateOf(false) }
     var showCustomLocationDialog by remember { mutableStateOf(false) }
+    var showClearDataDialog by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     val urlGitHub = stringResource(R.string.url_github)
+    val urlFdroid = stringResource(R.string.url_fdroid)
     val urlDiscord = stringResource(R.string.url_discord)
 
     val localizedLang = viewModel.getLocalizedUrlSegment(selectedLinkLanguage)
@@ -260,12 +262,17 @@ fun ScreenSettings(
                     }
                 },
                 isCustomLocationEnabled = isCustomLocationEnabled,
+                selectedMaxDistance = selectedMaxDistance,
+                onMaxDistanceSelected = { viewModel.setMaxDistanceFilter(it) },
                 onToggleCustomLocation = { enabled ->
                     if (enabled) {
                         showCustomLocationDialog = true
                     } else {
                         viewModel.disableCustomLocation()
                     }
+                },
+                onClearDataClick = {
+                    showClearDataDialog = true
                 },
                 modifier = settingsModifier
             )
@@ -286,9 +293,11 @@ fun ScreenSettings(
                     maxCollapsePx = maxCollapsePx,
                     onCloseToHomeClick = onCloseToHomeClick,
                     urlGitHub = urlGitHub,
+                    urlFdroid = urlFdroid,
                     urlDiscord = urlDiscord,
                     urlApp = urlApp,
                     urlSite = urlSite,
+                    onShowQrCodeClick = { showQrCodeBottomSheet = true },
                     modifier = Modifier.weight(0.85f).fillMaxHeight()
                 )
                 settingsContentComposable(
@@ -315,9 +324,11 @@ fun ScreenSettings(
                     maxCollapsePx = maxCollapsePx,
                     onCloseToHomeClick = onCloseToHomeClick,
                     urlGitHub = urlGitHub,
+                    urlFdroid = urlFdroid,
                     urlDiscord = urlDiscord,
                     urlApp = urlApp,
                     urlSite = urlSite,
+                    onShowQrCodeClick = { showQrCodeBottomSheet = true },
                     modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)
                 )
 
@@ -332,6 +343,13 @@ fun ScreenSettings(
             }
         }
 
+        if (showQrCodeBottomSheet) {
+            QrCodeBottomSheet(
+                urlApp = urlApp,
+                onDismiss = { showQrCodeBottomSheet = false }
+            )
+        }
+
         if (showCustomLocationDialog) {
             DialogLocation(
                 onDismissRequest = {
@@ -344,6 +362,28 @@ fun ScreenSettings(
             )
         }
 
+        if (showClearDataDialog) {
+            DialogClearData(
+                title = stringResource(R.string.dialog_debug_tit),
+                onDismissRequest = { showClearDataDialog = false },
+                onConfirm = { clearFavorites, clearCache ->
+                    scope.launch {
+                        val success = viewModel.clearAppData(context, clearFavorites, clearCache)
+                        if (success) {
+                            val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                            }
+                            if (intent != null) {
+                                context.startActivity(intent)
+                                Runtime.getRuntime().exit(0)
+                            }
+                        } else {
+                            Toast.makeText(context, R.string.menu_act_error, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+            )
+        }
     }
 }
 
@@ -369,7 +409,10 @@ fun ScreenSettingsContent(
     isCoarseGranted: Boolean,
     onLocationPermissionChange: (Float) -> Unit,
     isCustomLocationEnabled: Boolean,
+    selectedMaxDistance: String,
+    onMaxDistanceSelected: (String) -> Unit,
     onToggleCustomLocation: (Boolean) -> Unit,
+    onClearDataClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -491,6 +534,33 @@ fun ScreenSettingsContent(
                 checked = isCustomLocationEnabled,
                 onCheckedChange = onToggleCustomLocation
             )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            val neverStr = stringResource(R.string.ddm_affichage_jms)
+            val alwaysStr = stringResource(R.string.ddm_affichage_tjrs)
+
+            val distanceMap = mapOf(
+                "never" to neverStr,
+                "5km" to "5 km",
+                "10km" to "10 km",
+                "25km" to "25 km",
+                "50km" to "50 km",
+                "always" to alwaysStr
+            )
+
+            val currentSelectedLabel = distanceMap[selectedMaxDistance] ?: alwaysStr
+
+            SettingsContentDDM(
+                title = stringResource(R.string.ddm_affichage),
+                subtitle = stringResource(R.string.ddm_affichage_desc),
+                selectedOption = currentSelectedLabel,
+                options = listOf(neverStr, "5 km", "10 km", "25 km", "50 km", alwaysStr),
+                onOptionSelected = { selectedLabel ->
+                    val matchingKey = distanceMap.entries.firstOrNull { it.value == selectedLabel }?.key ?: "always"
+                    onMaxDistanceSelected(matchingKey)
+                }
+            )
         }
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -512,106 +582,15 @@ fun ScreenSettingsContent(
                 onCheckedChange = onToggleOldNames
             )
         }
-    }
-}
 
-@Composable
-fun SettingsContentBloc(
-    title: String,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(AppDimens.cornerSmall))
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .padding(8.dp)
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium.copy(fontSize = 20.sp),
-                color = MaterialTheme.colorScheme.primary,
-                fontFamily = Jersey10Family,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+        Spacer(modifier = Modifier.height(12.dp))
+
+        SettingsContentBloc(title = stringResource(R.string.bloc_debug)) {
+            SettingsContentEpur(
+                title = stringResource(R.string.btn_reset),
+                subtitle = stringResource(R.string.btn_reset_desc),
+                onClick = onClearDataClick
             )
-            Spacer(modifier = Modifier.height(4.dp))
-            content()
-        }
-    }
-}
-
-@Composable
-fun SettingsContentDDM(
-    title: String,
-    subtitle: String,
-    selectedOption: String,
-    options: List<String>,
-    onOptionSelected: (String) -> Unit
-) {
-    var expanded by remember { mutableStateOf(false) }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(AppDimens.cornerSmall))
-            .padding(horizontal = 8.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier
-            .weight(1f)
-            .padding(end = AppDimens.spacerBig)
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-
-        Box {
-            CustomFilter(
-                selected = false,
-                onClick = { expanded = !expanded },
-                trailingIcon = {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_ddm),
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp)
-                    )
-                },
-                label = { Text(text = selectedOption) }
-            )
-
-            DropdownMenu(
-                expanded = expanded,
-                onDismissRequest = { expanded = false },
-                modifier = Modifier.background(MaterialTheme.colorScheme.background)
-            ) {
-                options.forEach { option ->
-                    DropdownMenuItem(
-                        text = { Text(option) },
-                        onClick = {
-                            onOptionSelected(option)
-                            expanded = false
-                        }
-                    )
-                }
-            }
         }
     }
 }

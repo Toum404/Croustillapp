@@ -182,13 +182,13 @@ fun DialogWidget(
                             2 -> R.string.dialog_act_widget_0
                             else -> R.string.dialog_act_widget_1
                         }
-                        Text(text = stringResource(id = buttonTextRes))
+                        Text(text = stringResource(buttonTextRes))
                     }
                 }
 
                 Icon(
                     painter = painterResource(id = R.drawable.ic_bs_close),
-                    contentDescription = stringResource(id = R.string.bs_btn_1),
+                    contentDescription = stringResource(R.string.bs_btn_1),
                     tint = if (isClosePressed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier
                         .align(Alignment.TopEnd)

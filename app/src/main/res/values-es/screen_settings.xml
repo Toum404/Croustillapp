@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="api_mention">"Datos proporcionados por "</string>
+    <string name="bs_qr_txt">¡Escanea el código QR para descargar la última versión de la aplicación!</string>
 
     <string name="info_api_discord">Discord</string>
     <string name="info_api_app">Aplicación</string>
@@ -37,11 +38,6 @@
     <string name="switch_dynamique">Colores dinámicos</string>
     <string name="switch_dynamique_desc">Tonos adaptados al fondo de pantalla</string>
 
-    <string name="sb_contraste">Nivel de contraste</string>
-    <string name="sb_contraste_1">Contraste medio</string>
-    <string name="sb_contraste_2">Contraste alto</string>
-    <string name="sb_contraste_0">Contraste estándar</string>
-
 
     <string name="bloc_localisation">Ubicación</string>
 
@@ -54,6 +50,11 @@
     <string name="switch_manu">Ubicación definida</string>
     <string name="switch_manu_desc">Coordenadas personalizadas</string>
 
+    <string name="ddm_affichage">Distancia de visualización</string>
+    <string name="ddm_affichage_desc">Límite de la pantalla principal</string>
+    <string name="ddm_affichage_jms">Nunca</string>
+    <string name="ddm_affichage_tjrs">Siempre</string>
+
 
     <string name="bloc_carte">Mapa</string>
 
@@ -62,4 +63,12 @@
 
     <string name="switch_noms">Antiguos nombres de regiones</string>
     <string name="switch_noms_desc">Nombres de las regiones anteriores a 2016</string>
+
+
+    <string name="bloc_debug">Depuración</string>
+
+    <string name="btn_reset">Borrar datos</string>
+    <string name="btn_reset_desc">Restablecer favoritos / caché</string>
+    <string name="bs_reset_tit">¿El problema persiste?</string>
+    <string name="bs_reset_desc">Si encuentras un problema recurrente y ninguna acción lo soluciona, ¡infórmalo en GitHub!</string>
 </resources>

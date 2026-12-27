@@ -46,7 +46,7 @@ fun HomeSearchBar(
             value = searchText,
             onValueChange = onSearchTextChanged,
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text(stringResource(id = R.string.home_search), color = MaterialTheme.colorScheme.onSurfaceVariant) },
+            placeholder = { Text(stringResource(R.string.home_search), color = MaterialTheme.colorScheme.onSurfaceVariant) },
             leadingIcon = {
                 Box(modifier = Modifier.padding(start = 8.dp)) {
                     Icon(

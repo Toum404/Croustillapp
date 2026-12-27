@@ -102,6 +102,16 @@ fun shareText(context: Context, textToShare: String) {
     }
 }
 
+fun getLocalizedWebUrl(): String {
+    val systemLocale = try {
+        AppCompatDelegate.getApplicationLocales().get(0) ?: Locale.getDefault()
+    } catch (_: Exception) {
+        Locale.getDefault()
+    }
+    val lang = if (systemLocale.language.startsWith("fr")) "fr" else "en"
+    return "https://croustillant.menu/$lang"
+}
+
 fun Restaurant.generateShareUrl(userLinkPreference: String = "Auto"): String {
     val localizedLang = if (userLinkPreference == "Auto") {
         val systemLocale = try {

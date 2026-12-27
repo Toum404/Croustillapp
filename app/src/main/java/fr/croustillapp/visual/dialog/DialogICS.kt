@@ -139,7 +139,7 @@ fun DialogICS(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         TimeSelectCard(
-                            title = stringResource(id = R.string.bs_colonne_matin),
+                            title = stringResource(R.string.bs_colonne_matin),
                             iconRes = R.drawable.ic_ics_matin,
                             isChecked = isMatinChecked,
                             onClick = { isMatinChecked = !isMatinChecked },
@@ -147,7 +147,7 @@ fun DialogICS(
                         )
 
                         TimeSelectCard(
-                            title = stringResource(id = R.string.bs_colonne_midi),
+                            title = stringResource(R.string.bs_colonne_midi),
                             iconRes = R.drawable.ic_ics_midi,
                             isChecked = isMidiChecked,
                             onClick = { isMidiChecked = !isMidiChecked },
@@ -155,7 +155,7 @@ fun DialogICS(
                         )
 
                         TimeSelectCard(
-                            title = stringResource(id = R.string.bs_colonne_soir),
+                            title = stringResource(R.string.bs_colonne_soir),
                             iconRes = R.drawable.ic_ics_soir,
                             isChecked = isSoirChecked,
                             onClick = { isSoirChecked = !isSoirChecked },
@@ -177,14 +177,16 @@ fun DialogICS(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = stringResource(id = R.string.dialog_minimal_titre),
-                                style = MaterialTheme.typography.bodyMedium
+                                text = stringResource(R.string.dialog_minimal_titre),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = stringResource(id = R.string.dialog_minimal_description),
+                                text = stringResource(R.string.dialog_minimal_description),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Justify
                             )
                         }
 
@@ -204,7 +206,7 @@ fun DialogICS(
                     ) {
                         HorizontalDivider(
                             modifier = Modifier.weight(1f),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.outlineVariant
                         )
                         Text(
                             text = stringResource(R.string.api_exclu, apiNom),
@@ -214,7 +216,7 @@ fun DialogICS(
                         )
                         HorizontalDivider(
                             modifier = Modifier.weight(1f),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.outlineVariant
                         )
                     }
 
@@ -233,22 +235,34 @@ fun DialogICS(
                         shape = RoundedCornerShape(AppDimens.cornerSmall),
                         enabled = isAnySelected
                     ) {
-                        Text("Ajouter à Google Agenda")
+                        Text(stringResource(R.string.dialog_btn_agenda))
                     }
 
                     Spacer(modifier = Modifier.height(AppDimens.spacerMedium))
 
                     OutlinedButton(
                         onClick = {
-                            val icsUrl = generateUrl()
-                            if (icsUrl != null) {
-                                copyToClipboard(scope, clipboard, context, icsUrl)
+                            if (!isAnySelected) {
+                                isMatinChecked = true
+                                isMidiChecked = true
+                                isSoirChecked = true
+                            } else {
+                                val icsUrl = generateUrl()
+                                if (icsUrl != null) {
+                                    copyToClipboard(scope, clipboard, context, icsUrl)
+                                }
                             }
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(AppDimens.cornerSmall)
+                        shape = RoundedCornerShape(AppDimens.cornerSmall),
                     ) {
-                        Text("Copier le lien")
+                        Text(
+                            text = if (!isAnySelected) {
+                                stringResource(R.string.dialog_btn_select)
+                            } else {
+                                stringResource(R.string.dialog_btn_copy)
+                            }
+                        )
                     }
 
                     Spacer(modifier = Modifier.height(AppDimens.spacerMedium))
@@ -256,7 +270,7 @@ fun DialogICS(
 
                 Icon(
                     painter = painterResource(id = R.drawable.ic_bs_close),
-                    contentDescription = stringResource(id = R.string.bs_btn_1),
+                    contentDescription = stringResource(R.string.bs_btn_1),
                     tint = if (isClosePressed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
@@ -288,13 +302,13 @@ fun TimeSelectCard(
     enabled: Boolean = true
 ) {
     val backgroundColor = if (isChecked) {
-        MaterialTheme.colorScheme.secondaryContainer
+        MaterialTheme.colorScheme.primary
     } else {
         MaterialTheme.colorScheme.background
     }
 
     val contentColor = if (isChecked) {
-        MaterialTheme.colorScheme.onSecondaryContainer
+        MaterialTheme.colorScheme.onPrimary
     } else {
         MaterialTheme.colorScheme.onBackground
     }
@@ -342,7 +356,7 @@ fun TimeSelectCard(
             Icon(
                 painter = painterResource(id = R.drawable.ic_box_bg),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.background,
+                tint = if(isChecked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.background,
                 modifier = Modifier.matchParentSize()
             )
 
@@ -350,7 +364,7 @@ fun TimeSelectCard(
                 painter = painterResource(
                     id = if (isChecked) R.drawable.ic_box_radio else R.drawable.ic_box_fg
                 ),
-                contentDescription = if (isChecked) stringResource(id = R.string.dialog_checkbox_on) else stringResource(id = R.string.dialog_checkbox_off),
+                contentDescription = if (isChecked) stringResource(R.string.dialog_checkbox_on) else stringResource(R.string.dialog_checkbox_off),
                 tint = if (isChecked) contentColor else MaterialTheme.colorScheme.outline,
                 modifier = Modifier.matchParentSize()
             )

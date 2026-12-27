@@ -39,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -108,6 +109,8 @@ fun MainScreen(
         initialPage = 1,
         pageCount = { bottomNavItems.size }
     )
+
+    var homeReselectTrigger by remember { mutableIntStateOf(0) }
 
     val coroutineScope = rememberCoroutineScope()
     var isBottomBarVisible by remember { mutableStateOf(true) }
@@ -198,7 +201,8 @@ fun MainScreen(
                             coroutineScope.launch {
                                 pagerState.animateScrollToPage(2)
                             }
-                        }
+                        },
+                        homeReselectTrigger = homeReselectTrigger
                     )
                 }
                 Screen.Settings -> {
@@ -266,8 +270,14 @@ fun MainScreen(
                                     screen = screen,
                                     isSelected = isSelected,
                                     onClick = {
-                                        coroutineScope.launch {
-                                            pagerState.animateScrollToPage(index)
+                                        if (pagerState.currentPage == index) {
+                                            if (screen == Screen.Home) {
+                                                homeReselectTrigger++
+                                            }
+                                        } else {
+                                            coroutineScope.launch {
+                                                pagerState.animateScrollToPage(index)
+                                            }
                                         }
                                     }
                                 )
@@ -306,7 +316,7 @@ fun MainScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .windowInsetsPadding(WindowInsets.navigationBars)
-                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                                .padding(horizontal = 16.dp, vertical = 4.dp),
                             horizontalArrangement = Arrangement.spacedBy(AppDimens.spacerBig),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -315,12 +325,18 @@ fun MainScreen(
                                 FloatingNavItem(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(58.dp),
+                                        .height(48.dp),
                                     screen = screen,
                                     isSelected = isSelected,
                                     onClick = {
-                                        coroutineScope.launch {
-                                            pagerState.animateScrollToPage(index)
+                                        if (pagerState.currentPage == index) {
+                                            if (screen == Screen.Home) {
+                                                homeReselectTrigger++
+                                            }
+                                        } else {
+                                            coroutineScope.launch {
+                                                pagerState.animateScrollToPage(index)
+                                            }
                                         }
                                     }
                                 )
@@ -342,7 +358,7 @@ fun MainScreen(
 
         deepLinkErrorMsg?.let { errorResId ->
             RestaurantErrorBottomSheet(
-                message = stringResource(id = errorResId),
+                message = stringResource(errorResId),
                 deepLinkUrl = deepLinkUrl ?: "",
                 onDismiss = { viewModel.clearDeepLinkError() },
                 onInjectIdToSearch = { restaurantId ->
@@ -379,7 +395,7 @@ fun FloatingNavItem(
         ) {
             Icon(
                 painter = painterResource(id = iconResId),
-                contentDescription = stringResource(id = screen.title),
+                contentDescription = stringResource(screen.title),
                 tint = contentColor
             )
         }

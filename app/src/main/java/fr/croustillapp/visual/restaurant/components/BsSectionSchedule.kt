@@ -20,9 +20,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
@@ -53,12 +52,20 @@ fun BsSectionSchedule(horaires: List<String>?, joursOuverts: List<JourOuvert>?, 
     }
 
     Column(modifier = Modifier.fillMaxWidth()) {
+
+        Spacer(modifier = Modifier.height(if (holidayAlert != null) 6.dp else AppDimens.spacerBig))
+
         holidayAlert?.let { alert ->
             val holidayNameTranslated = stringResource(alert.holidayStringRes)
 
-            val alertText = when (alert.targetDayType) {
-                DayType.TODAY -> stringResource(R.string.bs_alert_ajd, holidayNameTranslated)
-                DayType.TOMORROW -> stringResource(R.string.bs_alert_dem, holidayNameTranslated)
+            val alertText = if (alert.tomorrowHolidayStringRes != null) {
+                val tomorrowHolidayName = stringResource(alert.tomorrowHolidayStringRes)
+                stringResource(R.string.bs_alert_both, holidayNameTranslated, tomorrowHolidayName)
+            } else {
+                when (alert.targetDayType) {
+                    DayType.TODAY -> stringResource(R.string.bs_alert_ajd, holidayNameTranslated)
+                    DayType.TOMORROW -> stringResource(R.string.bs_alert_dem, holidayNameTranslated)
+                }
             }
 
             Row(
@@ -88,7 +95,7 @@ fun BsSectionSchedule(horaires: List<String>?, joursOuverts: List<JourOuvert>?, 
                 !horaires.isNullOrEmpty() -> {
                     horaires.forEach { ligne ->
                         Text(
-                            text = ligne.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.FRANCE) else it.toString() },
+                            text = ligne.trimEnd().replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.FRANCE) else it.toString() },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.padding(vertical = 2.dp)
@@ -106,7 +113,6 @@ fun BsSectionSchedule(horaires: List<String>?, joursOuverts: List<JourOuvert>?, 
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier
                             .padding(vertical = 16.dp)
-                            .alpha(0.5f)
                             .fillMaxWidth(),
                         textAlign = TextAlign.Center
                     )
@@ -118,21 +124,23 @@ fun BsSectionSchedule(horaires: List<String>?, joursOuverts: List<JourOuvert>?, 
 
 @Composable
 fun PixelScheduleTable(joursOuverts: List<JourOuvert>) {
-    // FR: Resolution de la cle temporelle ISO pour cibler et formater le jour courant de la semaine.
-    // EN: Resolves ISO calendar timeline indices to match and distinctively highlight the active day of the week.
     val currentDayOfWeek = LocalDate.now().dayOfWeek.value
-
     val currentLocale = Locale.getDefault()
 
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Row(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Spacer(modifier = Modifier.weight(1.4f))
-            Text(text = stringResource(id = R.string.bs_colonne_matin), style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface)
-            Text(text = stringResource(id = R.string.bs_colonne_midi), style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface)
-            Text(text = stringResource(id = R.string.bs_colonne_soir), style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface)
+            Text(text = stringResource(R.string.bs_colonne_matin), style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface)
+            Text(text = stringResource(R.string.bs_colonne_midi), style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface)
+            Text(text = stringResource(R.string.bs_colonne_soir), style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface)
         }
 
         Spacer(modifier = Modifier.height(2.dp))
@@ -146,9 +154,15 @@ fun PixelScheduleTable(joursOuverts: List<JourOuvert>) {
                     .replaceFirstChar { it.titlecase(currentLocale) }
             }
 
+            val rowBackgroundColor = if (isToday) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
+            val rowContentColor = if (isToday) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface
+
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .clip(RoundedCornerShape(AppDimens.cornerSmall))
+                    .background(rowBackgroundColor)
+                    .padding(horizontal = 8.dp, vertical = 4.dp)
                     .height(28.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -158,20 +172,17 @@ fun PixelScheduleTable(joursOuverts: List<JourOuvert>) {
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(4.dp)
-                                .background(
-                                    color = if (isToday) MaterialTheme.colorScheme.onSurface else androidx.compose.ui.graphics.Color.Transparent,
-                                    shape = RectangleShape
-                                )
+                        Text(
+                            text = if (isToday) "•" else " ",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = rowContentColor
                         )
 
                         Text(
                             text = jourTraduit,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = rowContentColor,
                             fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
                             style = MaterialTheme.typography.bodyMedium
                         )
@@ -195,7 +206,7 @@ fun PixelScheduleTable(joursOuverts: List<JourOuvert>) {
         Spacer(modifier = Modifier.height(AppDimens.spacerMedium))
 
         Text(
-            text = stringResource(id = R.string.bs_info_horaires),
+            text = stringResource(R.string.bs_info_horaires),
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodySmall.copy(
@@ -210,8 +221,8 @@ fun PixelScheduleTable(joursOuverts: List<JourOuvert>) {
 fun ScheduleStatusIcon(isOpen: Boolean, isToday: Boolean) {
     val iconRes = if (isOpen) R.drawable.ic_visual_check else R.drawable.ic_visual_empty
     val tintColor = when {
-        isOpen && isToday -> MaterialTheme.colorScheme.primary
-        isOpen -> MaterialTheme.colorScheme.primary
+        isOpen && isToday -> MaterialTheme.colorScheme.onPrimaryContainer
+        isOpen -> MaterialTheme.colorScheme.onPrimaryContainer
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 

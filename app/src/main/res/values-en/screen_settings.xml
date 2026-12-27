@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="api_mention">"Data provided by "</string>
+    <string name="bs_qr_txt">Scan the QR code to download the latest version of the app!</string>
 
     <string name="info_api_discord">Discord</string>
     <string name="info_api_app">App</string>
@@ -37,11 +38,6 @@
     <string name="switch_dynamique">Dynamic colors</string>
     <string name="switch_dynamique_desc">Tints matching your wallpaper</string>
 
-    <string name="sb_contraste">Contrast level</string>
-    <string name="sb_contraste_1">Medium contrast</string>
-    <string name="sb_contraste_2">High contrast</string>
-    <string name="sb_contraste_0">Standard contrast</string>
-
 
     <string name="bloc_localisation">Location</string>
 
@@ -54,6 +50,11 @@
     <string name="switch_manu">Custom location</string>
     <string name="switch_manu_desc">Custom coordinates</string>
 
+    <string name="ddm_affichage">Render Distance</string>
+    <string name="ddm_affichage_desc">Main screen limit</string>
+    <string name="ddm_affichage_jms">Never</string>
+    <string name="ddm_affichage_tjrs">Always</string>
+
 
     <string name="bloc_carte">Map</string>
 
@@ -62,4 +63,12 @@
 
     <string name="switch_noms">Old region names</string>
     <string name="switch_noms_desc">Region names prior to 2016</string>
+
+
+    <string name="bloc_debug">Debugging</string>
+
+    <string name="btn_reset">Clear data</string>
+    <string name="btn_reset_desc">Reset favorites / cache</string>
+    <string name="bs_reset_tit">Still having issues?</string>
+    <string name="bs_reset_desc">If you encounter a recurring issue that nothing seems to fix, report it on GitHub!</string>
 </resources>

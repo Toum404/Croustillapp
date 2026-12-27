@@ -56,38 +56,42 @@ fun MenuErrorView() {
 
     val currentIndex = (animatedValue / frameDuration).toInt().coerceIn(0, errorIcons.size - 1)
 
-    BsSection(
-        title = stringResource(id = R.string.bs_label_menu)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(AppDimens.bsSectionMenu),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Spacer(modifier = Modifier.height(AppDimens.spacerBig))
+
+        BsSection(
+            title = stringResource(R.string.bs_label_menu)
         ) {
-            Box(
+            Column(
                 modifier = Modifier
-                    .size(48.dp)
-                    .padding(bottom = 8.dp),
-                contentAlignment = Alignment.Center
+                    .fillMaxWidth()
+                    .height(AppDimens.bsSectionMenu),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
             ) {
-                Icon(
-                    painter = painterResource(id = errorIcons[currentIndex]),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                Box(
                     modifier = Modifier
-                        .fillMaxSize()
+                        .size(48.dp)
+                        .padding(bottom = 8.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painter = painterResource(id = errorIcons[currentIndex]),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .fillMaxSize()
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(AppDimens.spacerMedium))
+
+                Text(
+                    text = stringResource(R.string.bs_erreur_menu),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-
-            Spacer(modifier = Modifier.height(AppDimens.spacerMedium))
-
-            Text(
-                text = stringResource(id = R.string.bs_erreur_menu),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }

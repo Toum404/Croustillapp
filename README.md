@@ -1,19 +1,11 @@
 # 🔴 Croustillapp
 
 <p align="center">
-  <img src="images/preview_g.webp" alt="Fonctionnalités de l'application" width="100%">
+  <img src="images/preview.png" alt="Fonctionnalités de l'application" width="100%">
 </p>
 
 <table>
   <tr>
-    <td width="30%" valign="top">
-      <img src="images/vector_securite.svg" width="28" alt="Sécurité">
-      <h3>Sécurité</h3>
-      <p>L'application ne conserve ni ne partage aucune donnée personnelle. Elle n'utilise que des bibliothèques libres et connues.</p>
-      <img src="images/vector_code.svg" width="28" alt="Code libre">
-      <h3>Code libre</h3>
-      <p>Le code source de l'application est entièrement disponible sur le GitHub dédié et est consultable par tous.</p>
-    </td>
     <td width="40%" valign="top">
       <h3>Informations</h3>
       <p><strong>Croustillapp</strong> est une interface open-source pour l'API publique <a href="https://croustillant.menu/fr" target="_blank">CROUStillant.menu</a>, vous permettant d'accéder aux informations de près de 1 000 restaurants universitaires référencés.</p>
@@ -28,8 +20,10 @@
       <h3>Détails</h3>
       <h4>Configuration</h4>
       <p>Pensé pour Android 16. Fonctionne dès Android 13.</p>
+      <h4>Langues</h4>
+      <p>Français, English, Deutsch, Español</p>
       <h4>Crédits</h4>
-      <p>App réalisée avec <a href="https://github.com/CROUStillant-Developpement/CROUStillantAPI" target="_blank">CROUStillant</a> de <a href="https://github.com/PaulBayfield" target="_blank">Paul Bayfield</a>.</p>
+      <p>App basée sur <a href="https://github.com/CROUStillant-Developpement/CROUStillantAPI" target="_blank">CROUStillant</a> de <a href="https://github.com/PaulBayfield" target="_blank">Paul Bayfield</a>.</p>
       <h4>Licence</h4>
       <p><a href="LICENSE">Apache 2.0</a></p>
     </td>

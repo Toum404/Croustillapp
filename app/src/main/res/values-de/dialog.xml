@@ -32,13 +32,20 @@
     <string name="dialog_txt_lon">Längengrad (-180 bis 180)</string>
     <string name="dialog_btn_appliquer">Anwenden</string>
     <string name="dialog_btn_effacer">Löschen</string>
+    <string name="dialog_btn_position">Mein Standort</string>
 
     <string name="dialog_btn_ics">ICS</string>
     <string name="dialog_minimal_titre">Minimaler Modus</string>
     <string name="dialog_minimal_description">Zeigt 15-minütige Ereignisse (8:00, 12:00, 19:00 Uhr) anstelle der Öffnungszeiten an, um Ihren Kalender übersichtlich zu halten.</string>
     <string name="dialog_btn_agenda">Zu Google Kalender hinzufügen</string>
     <string name="dialog_btn_copy">Link kopieren</string>
+    <string name="dialog_btn_select">Alle auswählen</string>
 
     <string name="dialog_checkbox_on">Ausgewählt</string>
     <string name="dialog_checkbox_off">Nicht ausgewählt</string>
+
+    <string name="dialog_debug_tit">Löschen</string>
+    <string name="dialog_debug_fav">Favoriten</string>
+    <string name="dialog_debug_data">Cache</string>
+    <string name="dialog_debug_btn">Neu starten</string>
 </resources>

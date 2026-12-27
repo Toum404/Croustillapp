@@ -18,6 +18,7 @@
 
     <string name="bs_alert_ajd">Today: %1$s</string>
     <string name="bs_alert_dem">Tomorrow: %1$s</string>
+    <string name="bs_alert_both">Today: %1$s | Tomorrow: %2$s</string>
 
     <string name="bs_colonne_matin">Morning</string>
     <string name="bs_colonne_midi">Lunch</string>
@@ -30,8 +31,6 @@
     <string name="bs_aucun_menu">No menu communicated</string>
     <string name="bs_erreur_menu">Waiting for connection</string>
 
-    <string name="bs_menu_pts">pts</string>
-
     <string name="bs_chp_ajd">Today</string>
     <string name="bs_chip_dem">Tmrw</string>
 
@@ -40,4 +39,10 @@
     <string name="bs_btn_3">Select</string>
 
     <string name="bas_info_code">Code</string>
+
+    <string name="menu_act_export">Export</string>
+    <string name="menu_act_event">Event</string>
+    <string name="menu_act_copy">Copy</string>
+    <string name="menu_act_error">An error occurred</string>
+    <string name="menu_title_share">Share menu</string>
 </resources>

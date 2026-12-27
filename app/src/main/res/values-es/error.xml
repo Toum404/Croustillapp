@@ -5,13 +5,27 @@
     <string name="error_favoris_max">Limitado a %d favoritos</string>
 
     <string name="error_empty_tit">No se encontraron restaurantes</string>
-    <string name="error_empty_txt">Prueba a quitar filtros o a modificar tu búsqueda.</string>
+    <string name="error_empty_txt">Prueba a quitar filtros o a modificar tu búsqueda</string>
+
+    <string name="error_id_tit">Identificador desconocido</string>
+    <string name="error_id_txt">Ningún restaurante coincide con este identificador. Compruebe el número introducido</string>
 
     <string name="error_parametres">No es posible abrir la configuración</string>
 
     <string name="error_calendrier">Ninguna aplicación compatible</string>
 
     <string name="error_restaurant_tit">¡Vaya!</string>
-    <string name="error_restaurant_txt">Este restaurante no existe o aún no está disponible en la aplicación.</string>
+    <string name="error_restaurant_txt">Este restaurante no existe o aún no está disponible en la aplicación</string>
     <string name="error_solution">Resultados similares</string>
+
+    <string name="error_menu_null">Este lugar no publica sus menús</string>
+    <string name="error_menu_rare">Este lugar rara vez publica sus menús</string>
+    <string name="error_menu_tard">Este lugar publica sus menús tarde</string>
+
+    <string name="error_location_toast">No se puede acceder a la ubicación</string>
+
+    <string name="error_server_down">El servidor no responde. Inténtalo más tarde o visita directamente el sitio web de %1$s.</string>
+    <string name="error_server_retry">Reintentar</string>
+
+    <string name="error_deeplink_waiting">Cargando restaurante…</string>
 </resources>
